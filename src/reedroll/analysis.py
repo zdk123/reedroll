@@ -8,7 +8,17 @@ from dataclasses import dataclass
 from typing import Dict, List, Sequence, Tuple
 
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-_FLAT_TO_SHARP = {"DB": "C#", "EB": "D#", "GB": "F#", "AB": "G#", "BB": "A#", "CB": "B", "FB": "E"}
+_ENHARMONIC = {
+    "DB": "C#",
+    "EB": "D#",
+    "GB": "F#",
+    "AB": "G#",
+    "BB": "A#",
+    "CB": "B",
+    "FB": "E",
+    "E#": "F",
+    "B#": "C",
+}
 _NOTE_RE = re.compile(r"^([A-Ga-g])([#bB]?)(-?\d)$")
 
 MODES = ("bright", "harmonic_safe", "fundamental", "hps")
@@ -24,10 +34,12 @@ def name_to_midi(name: str) -> int:
         raise ValueError(f"Invalid note name '{name}' (expected e.g. 'F#4', 'Bb3', 'D5')")
     letter, acc, octv = m.group(1).upper(), m.group(2), int(m.group(3))
     key = letter + ("B" if acc.lower() == "b" else acc)
-    if key in _FLAT_TO_SHARP:
-        key = _FLAT_TO_SHARP[key]
-        if letter == "C" and acc.lower() == "b":
+    if key in _ENHARMONIC:
+        if key == "CB":
             octv -= 1
+        elif key == "B#":
+            octv += 1
+        key = _ENHARMONIC[key]
     pc = NOTE_NAMES.index(key)
     return (octv + 1) * 12 + pc
 
@@ -36,14 +48,14 @@ def midi_to_hz(midi: float, a4_hz: float = 440.0) -> float:
     return a4_hz * (2.0 ** ((midi - 69.0) / 12.0))
 
 
-def _goertzel_mag(frame: Sequence[float], coeff: float) -> float:
+def _goertzel_mag(frame: Sequence[float], coeff: float, scale: float = 1.0) -> float:
     s1 = 0.0
     s2 = 0.0
     for x in frame:
         s0 = x + coeff * s1 - s2
         s2 = s1
         s1 = s0
-    return math.sqrt(max(0.0, s1 * s1 + s2 * s2 - coeff * s1 * s2))
+    return math.sqrt(max(0.0, s1 * s1 + s2 * s2 - coeff * s1 * s2)) * scale
 
 
 def _goertzel_coeff(hz: float, sr: int) -> float | None:
@@ -88,7 +100,7 @@ def estimate_tuning(
     # Sample up to max_frames evenly across the clip (skipping silent frames)
     step = max(win // 2, (len(mono) - win) // max(1, max_frames))
     frames: List[List[float]] = []
-    for pos in range(0, len(mono) - win, step):
+    for pos in range(0, len(mono) - win + 1, step):
         fr = [mono[pos + i] * hann[i] for i in range(win)]
         rms = math.sqrt(sum(x * x for x in fr) / win)
         if rms > 0.015:
@@ -149,11 +161,20 @@ def compute_pitch_roll(
     """
     if mode not in MODES:
         raise ValueError(f"Unknown mode '{mode}'. Choose from: {', '.join(MODES)}")
+    if sr <= 0:
+        raise ValueError("Sample rate must be positive")
+    if win_ms <= 0 or hop_ms <= 0:
+        raise ValueError("win_ms and hop_ms must be positive")
+    if a4_hz <= 0:
+        raise ValueError("a4_hz must be positive")
+    if notes is None and midi_lo > midi_hi:
+        raise ValueError(f"Lowest note ({midi_to_name(midi_lo)}) must not exceed highest note ({midi_to_name(midi_hi)})")
 
     note_list = list(notes) if notes is not None else list(range(midi_lo, midi_hi + 1))
     win = max(64, int(sr * win_ms / 1000.0))
     hop = max(16, int(sr * hop_ms / 1000.0))
     hann = [0.5 * (1.0 - math.cos(2.0 * math.pi * i / (win - 1))) for i in range(win)]
+    scale = 2.0 / sum(hann)
 
     # Precompute needed harmonic coefficients per note
     c_bank: Dict[int, List[float | None]] = {}
@@ -169,25 +190,25 @@ def compute_pitch_roll(
     times: List[float] = []
     energies: List[List[float]] = []
 
-    for pos in range(0, len(mono) - win, hop):
+    for pos in range(0, len(mono) - win + 1, hop):
         t = start_s + pos / sr
         fr = [mono[pos + i] * hann[i] for i in range(win)]
         row: List[float] = []
         for idx in range(len(note_list)):
             if mode == "bright":
-                m2 = _goertzel_mag(fr, c_bank[2][idx]) if c_bank[2][idx] is not None else 0.0
-                m4 = _goertzel_mag(fr, c_bank[4][idx]) if c_bank[4][idx] is not None else 0.0
+                m2 = _goertzel_mag(fr, c_bank[2][idx], scale) if c_bank[2][idx] is not None else 0.0
+                m4 = _goertzel_mag(fr, c_bank[4][idx], scale) if c_bank[4][idx] is not None else 0.0
                 v = 0.6 * m2 + 0.4 * m4
             elif mode == "harmonic_safe":
-                m1 = _goertzel_mag(fr, c_bank[1][idx]) if c_bank[1][idx] is not None else 0.0
-                m2 = _goertzel_mag(fr, c_bank[2][idx]) if c_bank[2][idx] is not None else 0.0
+                m1 = _goertzel_mag(fr, c_bank[1][idx], scale) if c_bank[1][idx] is not None else 0.0
+                m2 = _goertzel_mag(fr, c_bank[2][idx], scale) if c_bank[2][idx] is not None else 0.0
                 v = math.sqrt(m1 * m2)
             elif mode == "fundamental":
-                v = _goertzel_mag(fr, c_bank[1][idx]) if c_bank[1][idx] is not None else 0.0
+                v = _goertzel_mag(fr, c_bank[1][idx], scale) if c_bank[1][idx] is not None else 0.0
             else:  # hps
-                m1 = _goertzel_mag(fr, c_bank[1][idx]) if c_bank[1][idx] is not None else 0.0
-                m2 = _goertzel_mag(fr, c_bank[2][idx]) if c_bank[2][idx] is not None else 0.0
-                m3 = _goertzel_mag(fr, c_bank[3][idx]) if c_bank[3][idx] is not None else 0.0
+                m1 = _goertzel_mag(fr, c_bank[1][idx], scale) if c_bank[1][idx] is not None else 0.0
+                m2 = _goertzel_mag(fr, c_bank[2][idx], scale) if c_bank[2][idx] is not None else 0.0
+                m3 = _goertzel_mag(fr, c_bank[3][idx], scale) if c_bank[3][idx] is not None else 0.0
                 v = (m1 * m2 * m3) ** (1.0 / 3.0)
             row.append(v)
         times.append(t)
@@ -198,7 +219,7 @@ def compute_pitch_roll(
 
 def format_ascii_roll(
     roll: PitchRoll,
-    min_energy: float = 0.5,
+    min_energy: float = 0.005,
     hi_thresh: float = 0.80,
     mid_thresh: float = 0.55,
     lo_thresh: float = 0.35,
@@ -228,7 +249,7 @@ def format_ascii_roll(
 def format_numeric_table(
     roll: PitchRoll,
     rel_thresh: float = 0.50,
-    min_energy: float = 0.5,
+    min_energy: float = 0.005,
 ) -> str:
     """Render a high-precision numeric energy table (ideal for verifying disputed semitones)."""
     header = "  time | " + " ".join(f"{n:>5s}" for n in roll.note_names)
@@ -237,6 +258,6 @@ def format_numeric_table(
         mx = max(vals) if vals else 0.0
         if mx < min_energy:
             continue
-        row = " ".join(f"{v:5.1f}" if v >= mx * rel_thresh else "    ." for v in vals)
+        row = " ".join(f"{v:5.3f}" if v >= mx * rel_thresh else "    ." for v in vals)
         lines.append(f"{t:6.3f} | {row}")
     return "\n".join(lines)
