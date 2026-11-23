@@ -372,7 +372,9 @@ def verified_tatar_biyu_musicxml(bpm: float = 171.4) -> str:
         + _n_xml("B", 5, 4, "eighth", alter=-1)
     )
     m2 = (
-        _n_xml("F", 5, 4, "eighth")
+        _n_xml("F", 5, 1, "32nd", slur="start")
+        + _n_xml("G", 5, 1, "32nd")
+        + _n_xml("F", 5, 2, "16th", slur="stop")
         + _n_xml("E", 5, 4, "eighth", alter=-1)
         + _n_xml("F", 5, 4, "eighth")
         + _n_xml("G", 5, 4, "eighth")
@@ -553,19 +555,19 @@ DEMOS: Dict[str, DemoSpec] = {
         beat_type=4,
         n_measures=4,
         orn_zones=[
-            OrnZone(11.95, 12.08, "O1: Eb5", "NO Eb5", "top"),
+            OrnZone(11.77, 12.08, "O1: F5-G5-F5-Eb5", "NO G5/Eb5", "top"),
             OrnZone(12.42, 12.64, "O2: F5-G5-F5", "SMEARED", "top"),
             OrnZone(12.66, 12.96, "O3: Eb5-C5", "F5 SMEAR", "bot"),
         ],
-        rr_subtitle="MuseScore 4: pentatonic F5-G5-F5 mordent & Eb5 cuts resolved",
-        bp_subtitle_suffix="RH notes | drops O1 Eb5 & smears O2-O3 over 430 ms F5",
+        rr_subtitle="MuseScore 4: twin F5-G5-F5 mordents & Eb5 cuts resolved",
+        bp_subtitle_suffix="RH notes | drops O1 G5/Eb5 & smears O2-O3 over F5",
         verified_xml=verified_tatar_biyu_musicxml,
         tune_start_s=4.0,
         tune_dur_s=20.0,
-        win_ms=20.0,
-        hop_ms=15.0,
-        min_energy=0.010,
-        rel_thresh=0.52,
+        win_ms=16.0,
+        hop_ms=10.0,
+        min_energy=0.009,
+        rel_thresh=0.48,
         label_all_notes=True,
         range_tag=" (RH B4–C6)",
         page_width=1140,

@@ -16,13 +16,13 @@ A 2.8-second solo Tatar bayan *biyü* excerpt ([YouTube, CC BY](https://www.yout
 
 [Watch with 3-part audio (`docs/demo_tatar_biyu.mp4`)](docs/demo_tatar_biyu.mp4)
 
-On the left, `reedroll` separates the `Eb5` cut in Bar 2 (`O1`), the 32nd-note pentatonic `F5–G5–F5` upper mordent (`O2`), and the `Eb5–C5` descent (`O3`). On the right, `basic-pitch` drops `O1` and smears `F5` for 430 ms across `O2` and `O3`.
+On the left, `reedroll` separates the Bar 2 `F5–G5–F5` upper mordent and `Eb5` cut (`O1`), the twin Bar 3 `F5–G5–F5` mordent (`O2`), and the `Eb5–C5` descent (`O3`). On the right, `basic-pitch` drops `O1`'s `G5` and `Eb5` completely and smears `F5` across `O2` and `O3`.
 
 ### More folk traditions
 
 | Tradition | Instrument | Excerpt & License | What `basic-pitch` drops or smears | 3-part audio video |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tatar** | Solo bayan | [*"Әйдәгез биеп алыйк"* (CC BY)](https://www.youtube.com/watch?v=r5SRsA4kLnE) | `Eb5` cut, `F5–G5–F5` mordent, `Eb5–C5` | [demo_tatar_biyu.mp4](docs/demo_tatar_biyu.mp4) |
+| **Tatar** | Solo bayan | [*"Әйдәгез биеп алыйк"* (CC BY)](https://www.youtube.com/watch?v=r5SRsA4kLnE) | Twin `F5–G5–F5` mordents, `Eb5` cut, `Eb5–C5` descent | [demo_tatar_biyu.mp4](docs/demo_tatar_biyu.mp4) |
 | **Swedish** | Solo accordion | [*"Dalapolska"*, Svenskt visarkiv (CC0)](https://commons.wikimedia.org/wiki/File:Dalapolska_-_SMV_-_SVA_BB_3559_08.wav) | 610 ms hole in `O1`, `A4–B4–A4` mordent, `B4–D5–B4` cut | [demo_dalapolska.mp4](docs/demo_dalapolska.mp4) |
 | **Serbian** | Solo harmonika | [*"Moravac"*, Stole1963 (CC BY)](https://www.youtube.com/watch?v=dy1fAzwGRrQ) | `E5–F5–E5` semitone *trilers* (310 ms gap + flat `E5`), `G5–F#5` snap | [demo_moravac.mp4](docs/demo_moravac.mp4) |
 | **Irish** | Solo fiddle | [*"The Mountain Road"*, Tim Cornell (CC BY)](https://www.youtube.com/watch?v=vFkFuFpyY4I) | `B4` reel cut on `F#4`, passing `G4` and `E4` eighths | [demo_mountain_road.mp4](docs/demo_mountain_road.mp4) |
