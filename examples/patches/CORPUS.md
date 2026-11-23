@@ -29,7 +29,7 @@ Tracks openly licensed (`CC0` / `CC BY`) accordion and free-reed recordings used
 | :-: | :--- | :--- | :--- | :-: | :--- | :--- | :-: | :--- |
 | `[x]` | 1. Norteño / Tejano | **dev** | *"Huapango el cansado"* — Luis Octavio De la Rocha Solís | 1:53 | https://www.youtube.com/watch?v=aDy1-n0pGUs | Solo diatonic 6/8 *huapango*, parallel thirds (`dyads_thirds`) | `0.43` | [norteno_huapango.patch.json](norteno_huapango.patch.json) (32) |
 | `[ ]` | 1. Norteño / Tejano | **holdout** | *"El dificultoso" (Polka)* — Oscar Castillo | 1:19 | https://www.youtube.com/watch?v=LWtIILs8smc | Approved solo diatonic polka | — | — |
-| `[ ]` | 2. French Musette | **dev** | *"Java valse musette"* — Miroslaw Marks Repo | 1:20 | https://www.youtube.com/watch?v=N24bWYbyPow | Approved solo `wet_musette` 3/4 waltz | — | — |
+| `[x]` | 2. French Musette | **dev** | *"Java valse musette"* — Miroslaw Marks Repo | 1:20 | https://www.youtube.com/watch?v=N24bWYbyPow | Approved solo `wet_musette` 3/4 waltz | `0.47` | [french_musette.patch.json](french_musette.patch.json) (19) |
 | `[ ]` | 2. French Musette | **holdout** | *"Sur mon Accordéon"* — René Grolier | 3:21 | https://www.youtube.com/watch?v=7lU7C4T3Gzs | Solo intro only (band enters later) | — | — |
 | `[ ]` | 3. Klezmer / Romanian | **dev** | *"Bb Klezmer on the Accordion"* — Evan Perry-Giblin | 1:00 | https://www.youtube.com/watch?v=F1I1miI2qwY | Approved solo klezmer accordion (*freygish*) | — | — |
 | `[ ]` | 3. Klezmer / Romanian | **holdout** | *"Banat Inspiration"* — Radu Zaplitnii | 6:08 | https://www.youtube.com/watch?v=h49n0jQDmPA | Use solo opening *doina* (backing band enters later) | — | — |
