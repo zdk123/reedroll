@@ -123,14 +123,15 @@ def estimate_tuning(
             coeffs.append((c1, c2))
         total = 0.0
         for fr in frames:
-            # Sum top-3 peak energies per frame so tonal lock maximizes sharpness
+            # Sum squared top-3 peak energies per frame so tonal lock maximizes sharpness
+            # (L2 avoids rewarding ±50-cent smearing across two adjacent semitones on solo lines)
             vals = []
             for c1, c2 in coeffs:
                 v1 = _goertzel_mag(fr, c1) if c1 is not None else 0.0
                 v2 = _goertzel_mag(fr, c2) if c2 is not None else 0.0
                 vals.append(v1 + 0.7 * v2)
             vals.sort(reverse=True)
-            total += sum(vals[:3])
+            total += sum(v * v for v in vals[:3])
         if total > best_score:
             best_score = total
             best_cents = cents

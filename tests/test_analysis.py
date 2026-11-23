@@ -142,6 +142,16 @@ class TestTuningEstimation(unittest.TestCase):
         self.assertEqual(cents, 35.0)
         self.assertAlmostEqual(a4_est, a4_true, places=1)
 
+    def test_monophonic_detuned_detection(self):
+        # Single-note line should not bias toward ±50 cents
+        sr = 12000
+        a4_true = 440.0 * (2.0 ** (-25.0 / 1200.0))  # -25 cents
+        mono = []
+        for m in (62, 66, 69):
+            mono.extend(_synth_harmonics(m, 0.5, sr, {1: 0.4, 2: 0.25}, a4_hz=a4_true))
+        cents, _ = estimate_tuning(mono, sr, cents_range=50, cents_step=5)
+        self.assertAlmostEqual(cents, -25.0, delta=5.0)
+
     def test_tuning_silence_and_short_buffer_fallback(self):
         self.assertEqual(estimate_tuning([0.0] * 4000, 12000), (0.0, 440.0))
         self.assertEqual(estimate_tuning([0.1] * 10, 12000), (0.0, 440.0))
