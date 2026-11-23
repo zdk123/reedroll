@@ -6,29 +6,65 @@ Built for accordion and bayan transcription, though it works well on concertina,
 
 ## Demos: resolving fast ornaments vs. direct audio-to-MIDI
 
-### 1. Swedish solo accordion ("Dalapolska", CC0)
+Each comparison pairs a clean, openly licensed (`CC0` or `CC BY`) solo folk recording with `reedroll` (`--mode hps --auto-tune`), Spotify's `basic-pitch` (ONNX) on the exact same clip, and 3-part audio playback (original recording → verified MuseScore 4 notation transcribed using `reedroll` → `basic-pitch` direct MIDI).
 
-Here is a 4.7-second solo accordion excerpt of *"Dalapolska"* from the Swedish National Music Archive ([Svenskt visarkiv, CC0 Public Domain](https://commons.wikimedia.org/wiki/File:Dalapolska_-_SMV_-_SVA_BB_3559_08.wav)).
+### Featured: Tatar solo bayan dance ("Әйдәгез биеп алыйк", CC BY)
+
+A 2.8-second solo Tatar bayan *biyü* excerpt ([YouTube, CC BY](https://www.youtube.com/watch?v=r5SRsA4kLnE)), scanned across the right-hand range (`B4–C6`).
+
+![reedroll vs. basic-pitch on CC BY Tatar solo bayan dance](docs/demo_tatar_biyu.gif)
+
+[Watch with 3-part audio (`docs/demo_tatar_biyu.mp4`)](docs/demo_tatar_biyu.mp4)
+
+On the left, `reedroll` separates the `Eb5` cut in Bar 2 (`O1`), the 32nd-note pentatonic `F5–G5–F5` upper mordent (`O2`), and the `Eb5–C5` descent (`O3`). On the right, `basic-pitch` drops `O1` and smears `F5` for 430 ms across `O2` and `O3`.
+
+### More folk traditions
+
+| Tradition | Instrument | Excerpt & License | What `basic-pitch` drops or smears | 3-part audio video |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tatar** | Solo bayan | [*"Әйдәгез биеп алыйк"* (CC BY)](https://www.youtube.com/watch?v=r5SRsA4kLnE) | `Eb5` cut, `F5–G5–F5` mordent, `Eb5–C5` | [demo_tatar_biyu.mp4](docs/demo_tatar_biyu.mp4) |
+| **Swedish** | Solo accordion | [*"Dalapolska"*, Svenskt visarkiv (CC0)](https://commons.wikimedia.org/wiki/File:Dalapolska_-_SMV_-_SVA_BB_3559_08.wav) | 610 ms hole in `O1`, `A4–B4–A4` mordent, `B4–D5–B4` cut | [demo_dalapolska.mp4](docs/demo_dalapolska.mp4) |
+| **Serbian** | Solo harmonika | [*"Moravac"*, Stole1963 (CC BY)](https://www.youtube.com/watch?v=dy1fAzwGRrQ) | `E5–F5–E5` semitone *trilers* (310 ms gap + flat `E5`), `G5–F#5` snap | [demo_moravac.mp4](docs/demo_moravac.mp4) |
+| **Irish** | Solo fiddle | [*"The Mountain Road"*, Tim Cornell (CC BY)](https://www.youtube.com/watch?v=vFkFuFpyY4I) | `B4` reel cut on `F#4`, passing `G4` and `E4` eighths | [demo_mountain_road.mp4](docs/demo_mountain_road.mp4) |
+| **Greek** | Solo Rebetiko accordion | [*"Ap' tin poli enas mortis"*, Z. Vamvakousis (CC BY)](https://www.youtube.com/watch?v=FjVZQhFi7lM) | `A5` pickup (200 ms gap), `[C6]D6` snap, *hijaz* `A5–G#5–A5` turn | [demo_rebetiko.mp4](docs/demo_rebetiko.mp4) |
+
+<details>
+<summary><strong>Swedish solo accordion: "Dalapolska" (CC0, 3/4 polska, -10c)</strong></summary>
 
 ![reedroll vs. basic-pitch on CC0 Dalapolska solo accordion](docs/demo_dalapolska.gif)
 
-[Watch with 3-part audio: original CC0 recording → verified notation transcribed with `reedroll` → `basic-pitch` direct MIDI (`docs/demo_dalapolska.mp4`)](docs/demo_dalapolska.mp4)
+`reedroll` detects the `-10 cent` tuning offset (`A4 = 437.5 Hz`) and resolves `O1: D5–E5–C5–B4`, `O2: A4–B4–A4` 32nd-note mordent, and `O3: B4–D5–B4` upper cut. `basic-pitch` leaves a 610 ms hole across `O1`, drops the `C5` pickup and `O2` mordent, and misses the `O3` cut. [Watch `docs/demo_dalapolska.mp4`](docs/demo_dalapolska.mp4).
 
-On the left, `reedroll` detects the `-10 cent` tuning offset (`A4 = 437.5 Hz`) and resolves every fast polska ornament in `hps` mode (`O1: D5–E5–C5–B4`, `O2: A4–B4–A4` 32nd-note mordent, and `O3: B4–D5–B4` upper cut), which makes writing accurate MuseScore notation straightforward alongside `reedroll clip --speeds 1.0,0.45`. On the right, Spotify's `basic-pitch` (ONNX) leaves a 610 ms hole across `O1`, drops the `C5` pickup and `O2` mordent, and misses the `O3` cut.
+</details>
 
-Reproduce this comparison with [examples/build_demo.py](examples/build_demo.py) (`--demo dalapolska`).
-
-### 2. Serbian solo harmonika ("Moravac", CC BY)
-
-Here is a 4.0-second solo harmonika excerpt of *"Moravac"* ([Stole1963 on YouTube, CC BY](https://www.youtube.com/watch?v=dy1fAzwGRrQ)), scanned across the right-hand melody range (`B4–A5`) with `--mode hps --auto-tune`.
+<details>
+<summary><strong>Serbian solo harmonika: "Moravac" (CC BY, 2/4 kolo, -5c)</strong></summary>
 
 ![reedroll vs. basic-pitch on CC BY Serbian Moravac harmonika](docs/demo_moravac.gif)
 
-[Watch with 3-part audio: original CC BY recording → verified notation transcribed with `reedroll` → `basic-pitch` direct MIDI (`docs/demo_moravac.mp4`)](docs/demo_moravac.mp4)
+`reedroll` detects the `-5 cent` offset (`A4 = 438.7 Hz`) and separates the chromatic Serbian *trilers* and grace snaps (`O1: E5–F5–E5`, `O2: F#5–E5–F#5`, `O3: G5–F#5`, and `O4: E5–F5–E5`, where `F5` natural cuts against D major) across `B4–A5`. `basic-pitch` leaves a 310 ms gap over `O1`, drops `E5` in `O2`, leaves a 280 ms gap across `O3`, and flattens `O4` into plain `E5`. [Watch `docs/demo_moravac.mp4`](docs/demo_moravac.mp4).
 
-`reedroll` estimates the `-5 cent` offset (`A4 = 438.7 Hz`) and separates the chromatic Serbian *trilers* and grace snaps (`O1: E5–F5–E5`, `O2: F#5–E5–F#5`, `O3: G5–F#5`, and `O4: E5–F5–E5`, where `F5` natural cuts against D major). On the exact same clip and pitch range, `basic-pitch` (ONNX) leaves a 310 ms gap over `O1`, drops the `E5` in `O2`, leaves a 280 ms gap across `O3`, and flattens the `O4` *triler* into a plain `E5`.
+</details>
 
-Reproduce this comparison with [examples/build_demo.py](examples/build_demo.py) (`--demo moravac`).
+<details>
+<summary><strong>Irish solo fiddle: "The Mountain Road" (CC BY, 4/4 reel)</strong></summary>
+
+![reedroll vs. basic-pitch on CC BY Irish solo fiddle](docs/demo_mountain_road.gif)
+
+On unaccompanied solo fiddle, `reedroll` resolves the `B4` upper reel cut inside the Bar 2 `F#4` roll (`O3`) along with passing `G4` (`O1`) and `E4` (`O2`, `O4`) eighths, while `basic-pitch` drops those four notes and smears `A4` across Bar 3. [Watch `docs/demo_mountain_road.mp4`](docs/demo_mountain_road.mp4).
+
+</details>
+
+<details>
+<summary><strong>Greek Rebetiko solo accordion: "Ap' tin poli enas mortis" (CC BY, 2/4 hasapiko)</strong></summary>
+
+![reedroll vs. basic-pitch on CC BY Greek Rebetiko solo accordion](docs/demo_rebetiko.gif)
+
+Across `D5–E6`, `reedroll` catches the `A5` pickup (`O1`), the `[C6]D6` grace snap (`O2`), and the *hijaz* `A5–G#5–A5` lower mordent (`O3`). `basic-pitch` leaves a 200 ms gap at `O1`, drops the `C6` snap, and flattens `O3` into repeated `A5`. [Watch `docs/demo_rebetiko.mp4`](docs/demo_rebetiko.mp4).
+
+</details>
+
+Reproduce any comparison with [examples/build_demo.py](examples/build_demo.py) (`--list` shows all presets and source URLs).
 
 ## Why `reedroll`?
 
