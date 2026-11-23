@@ -5,13 +5,65 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "reedroll"
 version = "0.1.0"
-description = "Zero-dependency Goertzel piano-roll & slow-clip toolkit for transcribing accordion/bayan ornaments (including lofi & vintage recordings)."
+description = "Zero-dependency Goertzel piano-roll & slow-clip toolkit for transcribing fast musical ornaments (including lofi & vintage recordings)."
 readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Zachary Kurtz" },
+]
 requires-python = ">=3.9"
 dependencies = []
+keywords = [
+  "audio",
+  "music",
+  "transcription",
+  "accordion",
+  "bayan",
+  "goertzel",
+  "pitch-detection",
+  "piano-roll",
+  "dsp",
+  "cli",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Sound/Audio :: Analysis",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/zdk123/reedroll"
+Repository = "https://github.com/zdk123/reedroll"
+Issues = "https://github.com/zdk123/reedroll/issues"
 
 [project.scripts]
 reedroll = "reedroll.cli:main"
 
+[project.optional-dependencies]
+dev = [
+  "build",
+  "pytest",
+  "ruff",
+  "twine",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+reedroll = ["py.typed"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py39"
