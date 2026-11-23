@@ -4,6 +4,32 @@ A Python library and CLI for transcribing fast musical ornaments. It prints semi
 
 Built for accordion and bayan transcription, though it works well on concertina, harmonica, fiddle, mandolin, and other fast acoustic recordings.
 
+## Demos: resolving fast ornaments vs. direct audio-to-MIDI
+
+### 1. Swedish solo accordion ("Dalapolska", CC0)
+
+Here is a 4.7-second solo accordion excerpt of *"Dalapolska"* from the Swedish National Music Archive ([Svenskt visarkiv, CC0 Public Domain](https://commons.wikimedia.org/wiki/File:Dalapolska_-_SMV_-_SVA_BB_3559_08.wav)).
+
+![reedroll vs. basic-pitch on CC0 Dalapolska solo accordion](docs/demo_dalapolska.gif)
+
+[Watch with 3-part audio: original CC0 recording → verified notation transcribed with `reedroll` → `basic-pitch` direct MIDI (`docs/demo_dalapolska.mp4`)](docs/demo_dalapolska.mp4)
+
+On the left, `reedroll` detects the `-10 cent` tuning offset (`A4 = 437.5 Hz`) and resolves every fast polska ornament in `hps` mode (`O1: D5–E5–C5–B4`, `O2: A4–B4–A4` 32nd-note mordent, and `O3: B4–D5–B4` upper cut), which makes writing accurate MuseScore notation straightforward alongside `reedroll clip --speeds 1.0,0.45`. On the right, Spotify's `basic-pitch` (ONNX) leaves a 610 ms hole across `O1`, drops the `C5` pickup and `O2` mordent, and misses the `O3` cut.
+
+Reproduce this comparison with [examples/build_demo.py](examples/build_demo.py) (`--demo dalapolska`).
+
+### 2. Serbian solo harmonika ("Moravac", CC BY)
+
+Here is a 4.0-second solo harmonika excerpt of *"Moravac"* ([Stole1963 on YouTube, CC BY](https://www.youtube.com/watch?v=dy1fAzwGRrQ)), scanned across the right-hand melody range (`B4–A5`) with `--mode hps --auto-tune`.
+
+![reedroll vs. basic-pitch on CC BY Serbian Moravac harmonika](docs/demo_moravac.gif)
+
+[Watch with 3-part audio: original CC BY recording → verified notation transcribed with `reedroll` → `basic-pitch` direct MIDI (`docs/demo_moravac.mp4`)](docs/demo_moravac.mp4)
+
+`reedroll` estimates the `-5 cent` offset (`A4 = 438.7 Hz`) and separates the chromatic Serbian *trilers* and grace snaps (`O1: E5–F5–E5`, `O2: F#5–E5–F#5`, `O3: G5–F#5`, and `O4: E5–F5–E5`, where `F5` natural cuts against D major). On the exact same clip and pitch range, `basic-pitch` (ONNX) leaves a 310 ms gap over `O1`, drops the `E5` in `O2`, leaves a 280 ms gap across `O3`, and flattens the `O4` *triler* into a plain `E5`.
+
+Reproduce this comparison with [examples/build_demo.py](examples/build_demo.py) (`--demo moravac`).
+
 ## Why `reedroll`?
 
 Standard FFTs smear adjacent semitones when windows are short enough (~30–35 ms) to catch 32nd-note ornaments. General audio-to-MIDI models also tend to trip over sustained left-hand chords and coupled reeds.
