@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reedroll"
+version = "0.1.0"
+description = "Zero-dependency Goertzel piano-roll & slow-clip toolkit for transcribing accordion/bayan ornaments (including lofi & vintage recordings)."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+reedroll = "reedroll.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
