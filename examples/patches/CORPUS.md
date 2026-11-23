@@ -31,7 +31,7 @@ Tracks openly licensed (`CC0` / `CC BY`) accordion and free-reed recordings used
 | `[ ]` | 1. Norteño / Tejano | **holdout** | *"El dificultoso" (Polka)* — Oscar Castillo | 1:19 | https://www.youtube.com/watch?v=LWtIILs8smc | Approved solo diatonic polka | — | — |
 | `[x]` | 2. French Musette | **dev** | *"Java valse musette"* — Miroslaw Marks Repo | 1:20 | https://www.youtube.com/watch?v=N24bWYbyPow | Solo `wet_musette` 3/4 waltz | `0.47` | [french_musette.patch.json](french_musette.patch.json) (19) |
 | `[ ]` | 2. French Musette | **holdout** | *"Sur mon Accordéon"* — René Grolier | 3:21 | https://www.youtube.com/watch?v=7lU7C4T3Gzs | Solo intro only (band enters later) | — | — |
-| `[ ]` | 3. Alpine *Steirische* | **dev** | *"Rehragout"* — Schnefsky! | 1:40 | https://www.youtube.com/watch?v=430kIrJogkM | Ear-vetted solo room Steirische Harmonika, crisp | — | — |
+| `[x]` | 3. Alpine *Steirische* | **dev** | *"Rehragout"* — Schnefsky! | 1:40 | https://www.youtube.com/watch?v=430kIrJogkM | Solo room Steirische Harmonika (`dyads_thirds` + `wet_musette`) | `0.32` | [steirische_rehragout.patch.json](steirische_rehragout.patch.json) (23) |
 | `[ ]` | 3. Alpine *Steirische* | **holdout** | *"Auf der Streif GCFB"* — Tom Z. | 2:46 | https://www.youtube.com/watch?v=j2399KBQSAw | Ear-vetted solo room Steirische Harmonika | — | — |
 | `[ ]` | 4. Russian *Garmon* | **dev** | *"Очень веселый наигрыш на гармони"* — nikolay novikov | 1:32 | https://www.youtube.com/watch?v=Dd7KOI-0Pdo | Ear-vetted solo room Russian garmon, fast runs | — | — |
 | `[ ]` | 4. Russian *Garmon* | **holdout** | *"Яблочко"* — Сергей Алексеев | 1:40 | https://www.youtube.com/watch?v=IeaEPDXUoqk | Ear-vetted solo room Russian garmon, crisp & fast | — | — |
