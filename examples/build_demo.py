@@ -389,8 +389,7 @@ def verified_tatar_biyu_musicxml(bpm: float = 171.4) -> str:
     )
     m4 = (
         _n_xml("G", 5, 4, "eighth")
-        + _n_xml("F", 5, 2, "16th")
-        + _n_xml("B", 5, 2, "16th", alter=-1)
+        + _n_xml("F", 5, 4, "eighth")
         + _n_xml("F", 5, 4, "eighth", staccato=True)
         + _r_xml(4, "eighth")
     )
