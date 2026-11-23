@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "draft_version": "0.2.0",
+  "draft_sha256": "d1b82b9efc62e1fe968a8a1accdd35bd1971c198e3ed54fc8b712c944edd3226",
+  "meta": {
+    "tune": "mountain_road",
+    "instrument": "fiddle",
+    "accompaniment": "none",
+    "tradition": "irish_reel",
+    "tempo_feel": "steady",
+    "audio_quality": "modern_clean",
+    "source_url": "https://www.youtube.com/watch?v=vFkFuFpyY4I"
+  },
+  "mutations": [
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 1.0,
+      "dur_beats": 0.5,
+      "pitch": "F#4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 1.5,
+      "dur_beats": 0.5,
+      "pitch": "A4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "merge_tie",
+      "measure": 1,
+      "beat": 2.0,
+      "dur_beats": 0.5,
+      "reason": "spurious_split"
+    },
+    {
+      "op": "merge_tie",
+      "measure": 1,
+      "beat": 2.5,
+      "dur_beats": 0.5,
+      "reason": "spurious_split"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 3.0,
+      "dur_beats": 0.5,
+      "pitch": "F#4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 3.5,
+      "dur_beats": 0.5,
+      "pitch": "G4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 4.0,
+      "dur_beats": 0.5,
+      "pitch": "E4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 3.0,
+      "dur_beats": 0.5,
+      "pitch": "A4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "merge_tie",
+      "measure": 2,
+      "beat": 4.25,
+      "dur_beats": 0.75,
+      "reason": "spurious_split"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 1.0,
+      "dur_beats": 0.5,
+      "pitch": "A4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "merge_tie",
+      "measure": 3,
+      "beat": 2.0,
+      "dur_beats": 0.5,
+      "reason": "spurious_split"
+    },
+    {
+      "op": "merge_tie",
+      "measure": 3,
+      "beat": 2.5,
+      "dur_beats": 0.5,
+      "reason": "spurious_split"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 2.5,
+      "dur_beats": 0.5,
+      "pitch": "D4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 3.0,
+      "dur_beats": 1.0,
+      "pitch": "A4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 4.5,
+      "dur_beats": 0.5,
+      "pitch": "A4",
+      "reason": "timing"
+    },
+    {
+      "op": "grace",
+      "measure": 1,
+      "beat": 1.0,
+      "pitches": [
+        "F4"
+      ],
+      "reason": "missed_ornament"
+    },
+    {
+      "op": "grace",
+      "measure": 1,
+      "beat": 1.5,
+      "pitches": [
+        "G#4"
+      ],
+      "reason": "missed_ornament",
+      "slide": true
+    },
+    {
+      "op": "grace",
+      "measure": 1,
+      "beat": 2.5,
+      "pitches": [
+        "F#4"
+      ],
+      "reason": "missed_ornament",
+      "slide": true
+    },
+    {
+      "op": "grace",
+      "measure": 1,
+      "beat": 4.5,
+      "pitches": [],
+      "reason": "spurious_note"
+    },
+    {
+      "op": "articulate",
+      "measure": 1,
+      "beat": 4.5,
+      "reason": "articulation",
+      "slide": false
+    },
+    {
+      "op": "grace",
+      "measure": 2,
+      "beat": 4.25,
+      "pitches": [
+        "B4"
+      ],
+      "reason": "missed_ornament"
+    },
+    {
+      "op": "grace",
+      "measure": 3,
+      "beat": 2.0,
+      "pitches": [
+        "D4"
+      ],
+      "reason": "missed_ornament"
+    },
+    {
+      "op": "grace",
+      "measure": 3,
+      "beat": 4.5,
+      "pitches": [],
+      "reason": "spurious_note"
+    },
+    {
+      "op": "articulate",
+      "measure": 3,
+      "beat": 4.5,
+      "reason": "articulation",
+      "slide": false
+    },
+    {
+      "op": "grace",
+      "measure": 4,
+      "beat": 2.0,
+      "pitches": [],
+      "reason": "spurious_note"
+    }
+  ]
+}

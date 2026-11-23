@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "draft_version": "0.2.0",
+  "draft_sha256": "38a4d383a1604673e4ccfd626d6d255790279fbe7465955f1b61f9ca66b93fb0",
+  "meta": {
+    "tune": "moravac",
+    "instrument": "accordion",
+    "accompaniment": "lh_bass_chords",
+    "tradition": "serbian_kolo",
+    "tempo_feel": "steady",
+    "audio_quality": "modern_clean",
+    "reed_tuning": "dry",
+    "source_url": "https://www.youtube.com/watch?v=dy1fAzwGRrQ"
+  },
+  "mutations": [
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 2.0,
+      "dur_beats": 0.5,
+      "pitch": "G5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 2.5,
+      "dur_beats": 0.5,
+      "pitch": "F#5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 1.0,
+      "dur_beats": 0.5,
+      "pitch": "D5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 1.5,
+      "dur_beats": 0.5,
+      "pitch": "F#5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "insert",
+      "measure": 2,
+      "beat": 2.0,
+      "dur_beats": 0.125,
+      "pitch": "E5",
+      "reason": "missed_ornament"
+    },
+    {
+      "op": "insert",
+      "measure": 2,
+      "beat": 2.125,
+      "dur_beats": 0.125,
+      "pitch": "F5",
+      "reason": "missed_ornament"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 2.5,
+      "dur_beats": 0.25,
+      "pitch": "E5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "delete",
+      "measure": 2,
+      "beat": 2.75,
+      "dur_beats": 0.25,
+      "reason": "spurious_note"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 1.25,
+      "dur_beats": 0.125,
+      "pitch": "F#5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 1.375,
+      "dur_beats": 0.125,
+      "pitch": "E5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 1.5,
+      "dur_beats": 0.5,
+      "pitch": "F#5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 1.0,
+      "dur_beats": 0.125,
+      "pitch": "E5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 1.25,
+      "dur_beats": 0.5,
+      "pitch": "E5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 1.75,
+      "dur_beats": 0.25,
+      "pitch": "D5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "insert",
+      "measure": 4,
+      "beat": 2.0,
+      "dur_beats": 0.5,
+      "pitch": "E5",
+      "reason": "timing"
+    },
+    {
+      "op": "delete",
+      "measure": 4,
+      "beat": 2.5,
+      "dur_beats": 0.375,
+      "reason": "spurious_note"
+    },
+    {
+      "op": "grace",
+      "measure": 1,
+      "beat": 2.0,
+      "pitches": [],
+      "reason": "spurious_note"
+    },
+    {
+      "op": "grace",
+      "measure": 2,
+      "beat": 1.5,
+      "pitches": [
+        "G5"
+      ],
+      "reason": "missed_ornament"
+    },
+    {
+      "op": "articulate",
+      "measure": 2,
+      "beat": 1.5,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 2,
+      "beat": 2.25,
+      "reason": "articulation",
+      "staccato": false
+    },
+    {
+      "op": "articulate",
+      "measure": 2,
+      "beat": 2.5,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "grace",
+      "measure": 4,
+      "beat": 1.125,
+      "pitches": [],
+      "reason": "spurious_note"
+    },
+    {
+      "op": "articulate",
+      "measure": 4,
+      "beat": 2.0,
+      "reason": "articulation",
+      "staccato": true
+    }
+  ]
+}

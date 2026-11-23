@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "draft_version": "0.2.0",
+  "draft_sha256": "28c12560f51e243ed5cb26cc20c8d793f80b524b759b62163e0513b54f3da448",
+  "meta": {
+    "tune": "dalapolska",
+    "instrument": "accordion",
+    "accompaniment": "lh_bass_chords",
+    "tradition": "swedish_polska",
+    "tempo_feel": "asymmetric",
+    "audio_quality": "modern_clean",
+    "reed_tuning": "swing",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dalapolska_-_SMV_-_SVA_BB_3559_08.wav"
+  },
+  "mutations": [
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 1.0,
+      "dur_beats": 0.5,
+      "pitch": "G5",
+      "reason": "timing"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 1.5,
+      "dur_beats": 0.5,
+      "pitch": "E5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 2.0,
+      "dur_beats": 0.25,
+      "pitch": "D5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 2.25,
+      "dur_beats": 0.25,
+      "pitch": "C5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 2.5,
+      "dur_beats": 0.5,
+      "pitch": "B4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 3.0,
+      "dur_beats": 1.0,
+      "pitch": "G4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 1.25,
+      "dur_beats": 0.25,
+      "pitch": "G4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 1.5,
+      "dur_beats": 0.5,
+      "pitch": "E4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "insert",
+      "measure": 2,
+      "beat": 2.0,
+      "dur_beats": 0.5,
+      "pitch": "C5",
+      "reason": "timing"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 2.5,
+      "dur_beats": 0.5,
+      "pitch": "A4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 3.125,
+      "dur_beats": 0.125,
+      "pitch": "B4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "merge_tie",
+      "measure": 2,
+      "beat": 3.25,
+      "dur_beats": 0.25,
+      "reason": "spurious_split"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 3.5,
+      "dur_beats": 0.5,
+      "pitch": "F4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 1.0,
+      "dur_beats": 1.0,
+      "pitch": "D5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 2.0,
+      "dur_beats": 0.25,
+      "pitch": "B4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 2.25,
+      "dur_beats": 0.75,
+      "pitch": "B4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 3.0,
+      "dur_beats": 1.0,
+      "pitch": "G4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "grace",
+      "measure": 1,
+      "beat": 2.25,
+      "pitches": [
+        "E5"
+      ],
+      "reason": "missed_ornament"
+    },
+    {
+      "op": "grace",
+      "measure": 2,
+      "beat": 1.25,
+      "pitches": [
+        "C5"
+      ],
+      "reason": "missed_ornament"
+    },
+    {
+      "op": "articulate",
+      "measure": 2,
+      "beat": 2.5,
+      "reason": "articulation",
+      "staccato": false
+    },
+    {
+      "op": "grace",
+      "measure": 2,
+      "beat": 3.5,
+      "pitches": [],
+      "reason": "spurious_note"
+    },
+    {
+      "op": "grace",
+      "measure": 3,
+      "beat": 2.25,
+      "pitches": [
+        "D5"
+      ],
+      "reason": "missed_ornament"
+    }
+  ]
+}

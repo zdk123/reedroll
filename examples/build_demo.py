@@ -33,9 +33,13 @@ import basic_pitch
 from basic_pitch.inference import predict as bp_predict
 
 from reedroll import (
+    apply_patch,
     compute_pitch_roll,
+    draft_from_pcm,
+    draft_to_musicxml,
     estimate_tuning,
     load_mono_pcm,
+    load_patch_file,
     midi_to_name,
     name_to_midi,
 )
@@ -95,6 +99,7 @@ class DemoSpec:
     roll_sr: int = 12000
     instrument_name: str = "Accordion"
     midi_program: int = 22
+    draft_profile: str = "accordion"
 
 
 def _find_musescore() -> str:
@@ -500,6 +505,7 @@ DEMOS: Dict[str, DemoSpec] = {
         roll_sr=24000,
         instrument_name="Violin",
         midi_program=41,
+        draft_profile="fiddle",
     ),
     "rebetiko": DemoSpec(
         key="rebetiko",
@@ -754,7 +760,35 @@ def render_demo(
         ]
 
         # 3. Engrave & synthesize both MuseScore 4 staves
-        rr_xml = spec.verified_xml(spec.bpm)
+        patch_path = Path(__file__).parent / "patches" / f"{spec.key}.patch.json"
+        if patch_path.exists():
+            draft_mono, draft_sr = load_mono_pcm(
+                audio_path, start_s=spec.start_s, dur_s=spec.dur_s, target_sr=24000
+            )
+            auto_draft = draft_from_pcm(
+                draft_mono, draft_sr,
+                audio_file=audio_path.name,
+                start_s=spec.start_s,
+                dur_s=spec.dur_s,
+                bpm=spec.bpm,
+                key_fifths=spec.key_fifths,
+                beats=spec.beats,
+                beat_type=spec.beat_type,
+                n_measures=spec.n_measures,
+                a4_hz=a4,
+                midi_lo=lo_midi,
+                midi_hi=hi_midi,
+                profile=spec.draft_profile,
+            )
+            patched_draft, _ = apply_patch(auto_draft, load_patch_file(patch_path))
+            rr_xml = draft_to_musicxml(
+                patched_draft,
+                instrument_name=spec.instrument_name,
+                midi_program=spec.midi_program,
+                page_width=spec.page_width,
+            )
+        else:
+            rr_xml = spec.verified_xml(spec.bpm)
         bp_xml = basic_pitch_events_to_musicxml(bp_notes, spec)
         rr_score_img, rr_wav = engrave_and_synthesize(mscore, rr_xml, tmp_dir, "rr_score", tint_red=False)
         bp_score_img, bp_wav = engrave_and_synthesize(mscore, bp_xml, tmp_dir, "bp_score", tint_red=True)
