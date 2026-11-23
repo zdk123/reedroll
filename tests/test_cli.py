@@ -114,6 +114,56 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("reedroll: error:", err2.getvalue())
 
+    def test_draft_patch_diff_stats_workflow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            wav_path = tmp_p / "melody.wav"
+            _write_tone_wav(wav_path, [(74, 0.5), (76, 0.5), (78, 0.5), (79, 0.5)], sr=24000)
+
+            draft_json = tmp_p / "draft.json"
+            draft_xml = tmp_p / "draft.musicxml"
+            out = io.StringIO()
+            with redirect_stdout(out):
+                rc = main([
+                    "draft", str(wav_path), "--dur", "2.0", "--bpm", "120",
+                    "--time", "2/4", "--key", "D", "--measures", "2",
+                    "--lo", "B4", "--hi", "A5", "--profile", "accordion",
+                    "--out", str(draft_json), "--musicxml", str(draft_xml),
+                ])
+            self.assertEqual(rc, 0)
+            self.assertTrue(draft_json.exists())
+            self.assertTrue(draft_xml.exists())
+
+            patch_json = tmp_p / "fix.patch.json"
+            patch_json.write_text(
+                '{"schema_version":1,"meta":{"tune":"t1","instrument":"accordion","tradition":"test"},'
+                '"mutations":[{"op":"articulate","measure":1,"beat":1.0,"staccato":true,"reason":"articulation"}]}',
+                encoding="utf-8",
+            )
+            patched_json = tmp_p / "patched.json"
+            patched_xml = tmp_p / "patched.musicxml"
+            out2 = io.StringIO()
+            with redirect_stdout(out2):
+                rc = main([
+                    "patch", str(draft_json), str(patch_json),
+                    "--out", str(patched_json), "--musicxml", str(patched_xml),
+                ])
+            self.assertEqual(rc, 0)
+            self.assertTrue(patched_json.exists())
+            self.assertTrue(patched_xml.exists())
+
+            out3 = io.StringIO()
+            with redirect_stdout(out3):
+                rc = main(["diff", str(draft_json), str(patched_json)])
+            self.assertEqual(rc, 0)
+            self.assertIn("patch_edits=1", out3.getvalue())
+
+            out4 = io.StringIO()
+            with redirect_stdout(out4):
+                rc = main(["stats", str(patch_json)])
+            self.assertEqual(rc, 0)
+            self.assertIn("articulation", out4.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

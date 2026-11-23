@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
+from pathlib import Path
 from typing import List, Sequence
 
 from . import __version__
@@ -17,10 +19,30 @@ from .analysis import (
     name_to_midi,
 )
 from .audio import CLIP_FORMATS, export_clips, load_mono_pcm
+from .draft import (
+    PROFILES,
+    ScoreDraft,
+    draft_from_pcm,
+    draft_to_musicxml,
+    parse_key_signature,
+    parse_time_signature,
+    resolve_params,
+)
+from .patch import (
+    apply_patch,
+    diff_drafts,
+    format_patch_stats,
+    load_patch_file,
+    summarize_patches,
+)
 
 
 def _parse_notes_arg(notes_str: str) -> List[int]:
     return [name_to_midi(tok) for tok in notes_str.split(",") if tok.strip()]
+
+
+def _parse_floats_arg(csv_str: str) -> List[float]:
+    return [float(tok.strip()) for tok in csv_str.split(",") if tok.strip()]
 
 
 def _resolve_a4(args, mono, sr) -> float:
@@ -81,10 +103,126 @@ def cmd_clip(args) -> int:
     return 0
 
 
+def cmd_draft(args) -> int:
+    mono, sr = load_mono_pcm(
+        args.audio, start_s=args.start, dur_s=args.dur, target_sr=24000, lofi_filter=args.lofi
+    )
+    a4 = _resolve_a4(args, mono, sr)
+    beats, beat_type = parse_time_signature(args.time)
+    key_fifths = parse_key_signature(args.key)
+    overrides = {}
+    if args.rigid_grid:
+        overrides["elastic_grid"] = False
+    if args.detect_slides:
+        overrides["detect_slides"] = True
+    params = resolve_params(args.profile, overrides=overrides)
+    bar_starts = _parse_floats_arg(args.bar_starts) if args.bar_starts else None
+
+    draft = draft_from_pcm(
+        mono, sr,
+        audio_file=str(Path(args.audio).name),
+        start_s=args.start,
+        dur_s=args.dur,
+        bpm=args.bpm,
+        key_fifths=key_fifths,
+        beats=beats,
+        beat_type=beat_type,
+        n_measures=args.measures,
+        a4_hz=a4,
+        midi_lo=name_to_midi(args.lo),
+        midi_hi=name_to_midi(args.hi),
+        profile=args.profile,
+        params=params,
+        phase_offset_s=args.phase_offset,
+        bar_starts_s=bar_starts,
+    )
+    if args.bpm is None:
+        print(f"[reedroll] estimated tempo: {draft.bpm:.1f} BPM", file=sys.stderr)
+
+    payload = json.dumps(draft.to_dict(), indent=2) + "\n"
+    if args.out:
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(payload, encoding="utf-8")
+        print(f"Wrote draft JSON: {out_p} (sha256={draft.sha256()[:12]})")
+    if args.musicxml:
+        xml = draft_to_musicxml(
+            draft, instrument_name=args.instrument, midi_program=args.midi_program,
+        )
+        xml_p = Path(args.musicxml)
+        xml_p.parent.mkdir(parents=True, exist_ok=True)
+        xml_p.write_text(xml, encoding="utf-8")
+        print(f"Wrote MusicXML:   {xml_p}")
+    if not args.out and not args.musicxml:
+        print(payload, end="")
+    return 0
+
+
+def cmd_patch(args) -> int:
+    draft_data = json.loads(Path(args.draft).read_text(encoding="utf-8"))
+    draft = ScoreDraft.from_dict(draft_data)
+    patch = load_patch_file(args.patch)
+
+    patched, warnings = apply_patch(draft, patch, strict_hash=args.strict_hash)
+    for w in warnings:
+        print(f"[reedroll] warning: {w}", file=sys.stderr)
+
+    payload = json.dumps(patched.to_dict(), indent=2) + "\n"
+    if args.out:
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(payload, encoding="utf-8")
+        print(f"Wrote patched JSON: {out_p} (sha256={patched.sha256()[:12]})")
+    if args.musicxml:
+        xml = draft_to_musicxml(
+            patched, instrument_name=args.instrument, midi_program=args.midi_program,
+        )
+        xml_p = Path(args.musicxml)
+        xml_p.parent.mkdir(parents=True, exist_ok=True)
+        xml_p.write_text(xml, encoding="utf-8")
+        print(f"Wrote MusicXML:     {xml_p}")
+    if not args.out and not args.musicxml:
+        print(payload, end="")
+    return 0
+
+
+def cmd_diff(args) -> int:
+    draft = ScoreDraft.from_dict(json.loads(Path(args.draft).read_text(encoding="utf-8")))
+    target = ScoreDraft.from_dict(json.loads(Path(args.target).read_text(encoding="utf-8")))
+    result = diff_drafts(draft, target)
+
+    if args.out:
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(result["patch"], indent=2) + "\n", encoding="utf-8")
+
+    if args.json:
+        print(json.dumps({k: v for k, v in result.items() if k != "patch"}, indent=2))
+    else:
+        print(
+            f"Notes: draft={result['draft_notes']} target={result['target_notes']} | "
+            f"P={result['precision']:.3f} R={result['recall']:.3f} F1={result['f1']:.3f} | "
+            f"exact={result['exact_matches']}/{result['target_notes']} | "
+            f"patch_edits={result['edit_count']}"
+        )
+        if args.out:
+            print(f"Wrote minimal patch: {args.out}")
+    return 0
+
+
+def cmd_stats(args) -> int:
+    summary = summarize_patches(args.patches, group_by=args.by)
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        print(format_patch_stats(summary))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="reedroll",
-        description="Goertzel piano-roll & slow-clip toolkit for accordion/bayan ornament transcription.",
+        description="Goertzel piano-roll, slow-clip, and draft/patch toolkit for folk ornament transcription.",
     )
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -105,7 +243,7 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--min-energy", type=float, default=0.005, help="Skip quiet frames below this peak amplitude (default: 0.005).")
     pr.add_argument("--a4", type=float, default=440.0, help="Reference A4 frequency in Hz (default: 440).")
     pr.add_argument("--auto-tune", action="store_true", help="Auto-estimate tape/record tuning offset before scanning.")
-    pr.add_argument("--lofi", action="store_true", help="Apply 110Hz–4.8kHz bandpass via ffmpeg (for noisy/old records).")
+    pr.add_argument("--lofi", action="store_true", help="Apply 110Hz-4.8kHz bandpass via ffmpeg (for noisy/old records).")
     pr.set_defaults(func=cmd_roll)
 
     # tune
@@ -130,6 +268,57 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--format", choices=CLIP_FORMATS, default="mp3", help="Output audio format (default: mp3).")
     pc.add_argument("--lofi", action="store_true")
     pc.set_defaults(func=cmd_clip)
+
+    # draft
+    pd = sub.add_parser("draft", help="Generate an automated monophonic ScoreDraft JSON and/or MusicXML.")
+    pd.add_argument("audio", help="Path to audio file.")
+    pd.add_argument("--start", type=float, default=0.0, help="Start time in seconds.")
+    pd.add_argument("--dur", type=float, default=4.0, help="Duration in seconds.")
+    pd.add_argument("--bpm", type=float, default=None, help="Tempo in BPM (auto-estimated if omitted).")
+    pd.add_argument("--time", default="2/4", help="Time signature (e.g. 2/4, 3/4, 4/4, 6/8).")
+    pd.add_argument("--key", default="C", help="Key signature (e.g. C, D, Bb, Am, or fifths -7..7).")
+    pd.add_argument("--measures", type=int, default=None, help="Number of measures (inferred from dur/bpm if omitted).")
+    pd.add_argument("--lo", default="A3", help="Lowest melody note (e.g. B4).")
+    pd.add_argument("--hi", default="E5", help="Highest melody note (e.g. C6).")
+    pd.add_argument("--profile", choices=sorted(PROFILES), default="default", help="Instrument DSP profile.")
+    pd.add_argument("--a4", type=float, default=440.0, help="Reference A4 frequency in Hz (default: 440).")
+    pd.add_argument("--auto-tune", action="store_true", help="Auto-estimate recording tuning offset.")
+    pd.add_argument("--lofi", action="store_true", help="Apply 110Hz-4.8kHz bandpass via ffmpeg.")
+    pd.add_argument("--rigid-grid", action="store_true", help="Disable elastic bar-level rubato grid alignment.")
+    pd.add_argument("--detect-slides", action="store_true", help="Enable upward semitone pitch-glide detection.")
+    pd.add_argument("--phase-offset", type=float, default=None, help="Explicit global phase offset in seconds.")
+    pd.add_argument("--bar-starts", default=None, help="Comma-separated bar downbeat timestamps (clip-relative seconds).")
+    pd.add_argument("--instrument", default="Accordion", help="MusicXML instrument name.")
+    pd.add_argument("--midi-program", type=int, default=22, help="MusicXML MIDI program (default: 22 Accordion).")
+    pd.add_argument("--out", default=None, help="Output path for ScoreDraft JSON.")
+    pd.add_argument("--musicxml", default=None, help="Output path for MusicXML 4.0.")
+    pd.set_defaults(func=cmd_draft)
+
+    # patch
+    pp = sub.add_parser("patch", help="Apply an order-invariant typed patch JSON to a ScoreDraft JSON.")
+    pp.add_argument("draft", help="Path to ScoreDraft JSON.")
+    pp.add_argument("patch", help="Path to *.patch.json file.")
+    pp.add_argument("--out", default=None, help="Output path for patched ScoreDraft JSON.")
+    pp.add_argument("--musicxml", default=None, help="Output path for patched MusicXML 4.0.")
+    pp.add_argument("--instrument", default="Accordion", help="MusicXML instrument name.")
+    pp.add_argument("--midi-program", type=int, default=22, help="MusicXML MIDI program.")
+    pp.add_argument("--strict-hash", action="store_true", help="Fail if draft_sha256 does not match input draft.")
+    pp.set_defaults(func=cmd_patch)
+
+    # diff
+    pdiff = sub.add_parser("diff", help="Measure accuracy and emit a minimal order-invariant patch between two ScoreDrafts.")
+    pdiff.add_argument("draft", help="Path to automated ScoreDraft JSON.")
+    pdiff.add_argument("target", help="Path to verified target ScoreDraft JSON.")
+    pdiff.add_argument("--out", default=None, help="Optional output path for minimal *.patch.json.")
+    pdiff.add_argument("--json", action="store_true", help="Print metrics as JSON.")
+    pdiff.set_defaults(func=cmd_diff)
+
+    # stats
+    ps = sub.add_parser("stats", help="Aggregate edit counts by op, reason, and metadata across patch files.")
+    ps.add_argument("patches", nargs="+", help="One or more *.patch.json files.")
+    ps.add_argument("--by", default="instrument", help="Metadata field to group by (e.g. instrument, accompaniment, tradition, tempo_feel).")
+    ps.add_argument("--json", action="store_true", help="Print stats as JSON.")
+    ps.set_defaults(func=cmd_stats)
 
     return p
 

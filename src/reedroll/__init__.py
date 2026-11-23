@@ -1,4 +1,4 @@
-"""reedroll: Goertzel piano-roll & slow-clip toolkit for accordion ornamentation."""
+"""reedroll: Goertzel piano-roll, slow-clip, and automated draft/patch toolkit."""
 
 from .analysis import (
     MODES,
@@ -12,21 +12,75 @@ from .analysis import (
     name_to_midi,
 )
 from .audio import CLIP_FORMATS, export_clips, load_mono_pcm
+from .draft import (
+    DRAFT_VERSION,
+    PROFILES,
+    DraftParams,
+    NoteEvent,
+    ScoreDraft,
+    align_beat_grid,
+    draft_from_pcm,
+    draft_to_musicxml,
+    estimate_bpm,
+    extract_notes,
+    midi_to_spelled_name,
+    parse_key_signature,
+    parse_time_signature,
+    quantize_to_draft,
+    resolve_params,
+)
+from .patch import (
+    CANONICAL_REASONS,
+    PATCH_SCHEMA_VERSION,
+    PatchConflictError,
+    PatchValidationError,
+    apply_patch,
+    diff_drafts,
+    format_patch_stats,
+    load_patch_file,
+    summarize_patches,
+    validate_patch,
+)
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
+    "CANONICAL_REASONS",
     "CLIP_FORMATS",
+    "DRAFT_VERSION",
     "MODES",
+    "PATCH_SCHEMA_VERSION",
+    "PROFILES",
+    "DraftParams",
+    "NoteEvent",
+    "PatchConflictError",
+    "PatchValidationError",
     "PitchRoll",
+    "ScoreDraft",
     "__version__",
+    "align_beat_grid",
+    "apply_patch",
     "compute_pitch_roll",
+    "diff_drafts",
+    "draft_from_pcm",
+    "draft_to_musicxml",
+    "estimate_bpm",
     "estimate_tuning",
     "export_clips",
+    "extract_notes",
     "format_ascii_roll",
     "format_numeric_table",
+    "format_patch_stats",
     "load_mono_pcm",
+    "load_patch_file",
     "midi_to_hz",
     "midi_to_name",
+    "midi_to_spelled_name",
     "name_to_midi",
+    "parse_key_signature",
+    "parse_time_signature",
+    "quantize_to_draft",
+    "resolve_params",
+    "summarize_patches",
+    "validate_patch",
 ]
