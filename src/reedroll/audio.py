@@ -33,6 +33,10 @@ def load_mono_pcm(
     p = Path(audio_path)
     if not p.exists():
         raise FileNotFoundError(f"Audio file not found: {p}")
+    if dur_s is not None and dur_s <= 0:
+        raise ValueError("dur_s must be positive")
+    if target_sr <= 0:
+        raise ValueError("target_sr must be positive")
 
     if p.suffix.lower() == ".wav" and not lofi_filter:
         try:
@@ -50,12 +54,14 @@ def load_mono_pcm(
                     wf.setpos(start_f)
                     raw = wf.readframes(count_f)
                     samples = struct.unpack(f"<{count_f * ch}h", raw)
-                    if ch == 1:
-                        mono = [samples[i] / 32768.0 for i in range(0, len(samples), ds)]
+                    if ch == 1 and ds == 1:
+                        mono = [s / 32768.0 for s in samples]
                     else:
+                        # Boxcar-average across channels and decimation block to attenuate aliasing
                         step = ch * ds
-                        inv = 1.0 / (32768.0 * ch)
-                        mono = [sum(samples[i : i + ch]) * inv for i in range(0, len(samples), step)]
+                        limit = (len(samples) // step) * step
+                        inv = 1.0 / (32768.0 * step)
+                        mono = [sum(samples[i : i + step]) * inv for i in range(0, limit, step)]
                     return mono, target_sr
         except wave.Error:
             pass
@@ -95,6 +101,9 @@ def _build_atempo_chain(speed: float) -> str:
     return ",".join(stages)
 
 
+CLIP_FORMATS = ("mp3", "wav")
+
+
 def export_clips(
     audio_path: str | Path,
     out_prefix: str | Path,
@@ -103,19 +112,32 @@ def export_clips(
     speeds: Iterable[float] = (1.0, 0.5),
     lofi_filter: bool = False,
     bitrate: str = "128k",
+    audio_format: str = "mp3",
 ) -> List[Path]:
     """Slice an exact time range and write pitch-preserved clips at one or more speeds.
 
     Places -ss and -t BEFORE -i so slowed clips preserve the full trimmed duration.
     """
+    src = Path(audio_path)
+    if not src.exists():
+        raise FileNotFoundError(f"Audio file not found: {src}")
+    if dur_s <= 0:
+        raise ValueError("dur_s must be positive")
+    fmt = audio_format.lower().lstrip(".")
+    if fmt not in CLIP_FORMATS:
+        raise ValueError(f"Unsupported audio_format '{audio_format}'. Choose from: {', '.join(CLIP_FORMATS)}")
+    speed_list = list(speeds)
+    if not speed_list:
+        raise ValueError("speeds must contain at least one positive value")
+
     ffmpeg = _require_ffmpeg()
     prefix = Path(out_prefix)
     prefix.parent.mkdir(parents=True, exist_ok=True)
     written: List[Path] = []
 
-    for spd in speeds:
+    for spd in speed_list:
         tag = "norm" if abs(spd - 1.0) < 1e-3 else f"x{int(round(spd * 100)):02d}"
-        out_path = prefix.parent / f"{prefix.name}_{tag}.mp3"
+        out_path = prefix.parent / f"{prefix.name}_{tag}.{fmt}"
         filters: List[str] = []
         if lofi_filter:
             filters.append("highpass=f=110,lowpass=f=4800")
@@ -125,11 +147,16 @@ def export_clips(
             ffmpeg, "-y", "-v", "error",
             "-ss", f"{start_s:.4f}",
             "-t", f"{dur_s:.4f}",
-            "-i", str(audio_path),
+            "-i", str(src),
         ]
         if filters:
             cmd += ["-af", ",".join(filters)]
-        cmd += ["-ac", "1", "-ar", "44100", "-b:a", bitrate, str(out_path)]
+        cmd += ["-ac", "1", "-ar", "44100"]
+        if fmt == "mp3":
+            cmd += ["-b:a", bitrate]
+        else:
+            cmd += ["-c:a", "pcm_s16le"]
+        cmd.append(str(out_path))
         subprocess.run(cmd, check=True)
         written.append(out_path)
 
