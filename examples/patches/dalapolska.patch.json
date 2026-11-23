@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "draft_version": "0.2.0",
-  "draft_sha256": "28c12560f51e243ed5cb26cc20c8d793f80b524b759b62163e0513b54f3da448",
+  "draft_version": "0.3.0",
+  "draft_sha256": "8f59681a33165fa425e05b44b2444f15d89aee589b0e2a161226723c8ad3e835",
   "meta": {
     "tune": "dalapolska",
     "instrument": "accordion",
@@ -20,22 +20,6 @@
       "dur_beats": 0.5,
       "pitch": "G5",
       "reason": "timing"
-    },
-    {
-      "op": "replace",
-      "measure": 1,
-      "beat": 1.5,
-      "dur_beats": 0.5,
-      "pitch": "E5",
-      "reason": "wrong_pitch"
-    },
-    {
-      "op": "replace",
-      "measure": 1,
-      "beat": 2.0,
-      "dur_beats": 0.25,
-      "pitch": "D5",
-      "reason": "wrong_pitch"
     },
     {
       "op": "replace",
@@ -174,11 +158,11 @@
       "staccato": false
     },
     {
-      "op": "grace",
+      "op": "articulate",
       "measure": 2,
       "beat": 3.5,
-      "pitches": [],
-      "reason": "spurious_note"
+      "reason": "articulation",
+      "staccato": false
     },
     {
       "op": "grace",
@@ -188,6 +172,13 @@
         "D5"
       ],
       "reason": "missed_ornament"
+    },
+    {
+      "op": "grace",
+      "measure": 3,
+      "beat": 3.0,
+      "pitches": [],
+      "reason": "spurious_note"
     }
   ]
 }

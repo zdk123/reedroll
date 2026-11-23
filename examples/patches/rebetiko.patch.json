@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "draft_version": "0.2.0",
-  "draft_sha256": "7abb670ea86546fd798b352bd9491bff9b7a9e2768f799388022f7e6d518a203",
+  "draft_version": "0.3.0",
+  "draft_sha256": "356cb97ececac3c190f0a0f7de9ac8b0c99ba17cc02d6e2791069f8c42af9def",
   "meta": {
     "tune": "rebetiko",
     "instrument": "accordion",
@@ -32,25 +32,18 @@
     {
       "op": "replace",
       "measure": 2,
-      "beat": 1.0,
+      "beat": 1.5,
       "dur_beats": 0.5,
       "pitch": "D6",
       "reason": "wrong_pitch"
     },
     {
       "op": "replace",
-      "measure": 2,
-      "beat": 1.5,
-      "dur_beats": 0.5,
-      "pitch": "D6",
+      "measure": 4,
+      "beat": 1.375,
+      "dur_beats": 0.125,
+      "pitch": "G#5",
       "reason": "wrong_pitch"
-    },
-    {
-      "op": "merge_tie",
-      "measure": 3,
-      "beat": 1.5,
-      "dur_beats": 0.5,
-      "reason": "spurious_split"
     },
     {
       "op": "replace",
@@ -83,13 +76,6 @@
       "reason": "spurious_note"
     },
     {
-      "op": "articulate",
-      "measure": 2,
-      "beat": 1.0,
-      "reason": "articulation",
-      "staccato": true
-    },
-    {
       "op": "grace",
       "measure": 2,
       "beat": 1.5,
@@ -117,13 +103,6 @@
     {
       "op": "articulate",
       "measure": 3,
-      "beat": 1.5,
-      "reason": "articulation",
-      "staccato": true
-    },
-    {
-      "op": "articulate",
-      "measure": 3,
       "beat": 2.0,
       "reason": "articulation",
       "staccato": true
@@ -138,7 +117,7 @@
     {
       "op": "grace",
       "measure": 4,
-      "beat": 1.375,
+      "beat": 1.5,
       "pitches": [],
       "reason": "spurious_note"
     },

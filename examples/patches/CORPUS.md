@@ -14,10 +14,10 @@ Tracks openly licensed (`CC0` / `CC BY`) accordion and free-reed recordings used
 
 | Status | Tune Key | Split | Tradition | Instrument | Accompaniment | Source (License) | Untouched F1 | Patch |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- | :-: | :--- |
-| `[x]` | `tatar_biyu` | baseline | Tatar dance | Bayan | `lh_bass_chords` | [YouTube (CC BY)](https://www.youtube.com/watch?v=r5SRsA4kLnE) | `0.56` | [tatar_biyu.patch.json](tatar_biyu.patch.json) (16) |
-| `[x]` | `dalapolska` | baseline | Swedish polska | Accordion | `lh_bass_chords` | [Wikimedia (CC0)](https://commons.wikimedia.org/wiki/File:Dalapolska_-_SMV_-_SVA_BB_3559_08.wav) | `0.38` | [dalapolska.patch.json](dalapolska.patch.json) (22) |
-| `[x]` | `moravac` | baseline | Serbian kolo | Accordion | `lh_bass_chords` | [YouTube (CC BY)](https://www.youtube.com/watch?v=dy1fAzwGRrQ) | `0.71` | [moravac.patch.json](moravac.patch.json) (23) |
-| `[x]` | `rebetiko` | baseline | Greek Rebetiko | Accordion | `lh_bass_chords` | [YouTube (CC BY)](https://www.youtube.com/watch?v=FjVZQhFi7lM) | `0.87` | [rebetiko.patch.json](rebetiko.patch.json) (19) |
+| `[x]` | `tatar_biyu` | baseline | Tatar dance | Bayan | `lh_bass_chords` | [YouTube (CC BY)](https://www.youtube.com/watch?v=r5SRsA4kLnE) | `0.51` | [tatar_biyu.patch.json](tatar_biyu.patch.json) (14) |
+| `[x]` | `dalapolska` | baseline | Swedish polska | Accordion | `lh_bass_chords` | [Wikimedia (CC0)](https://commons.wikimedia.org/wiki/File:Dalapolska_-_SMV_-_SVA_BB_3559_08.wav) | `0.41` | [dalapolska.patch.json](dalapolska.patch.json) (21) |
+| `[x]` | `moravac` | baseline | Serbian kolo | Accordion | `lh_bass_chords` | [YouTube (CC BY)](https://www.youtube.com/watch?v=dy1fAzwGRrQ) | `0.67` | [moravac.patch.json](moravac.patch.json) (20) |
+| `[x]` | `rebetiko` | baseline | Greek Rebetiko | Accordion | `lh_bass_chords` | [YouTube (CC BY)](https://www.youtube.com/watch?v=FjVZQhFi7lM) | `0.87` | [rebetiko.patch.json](rebetiko.patch.json) (16) |
 
 *(Note: `mountain_road` solo fiddle remains in `examples/patches/` as a separate non-accordion reference.)*
 
@@ -27,11 +27,11 @@ Tracks openly licensed (`CC0` / `CC BY`) accordion and free-reed recordings used
 
 | Status | Stratum | Split | Title & Performer | Dur | URL / Source (License) | Notes | Untouched F1 | Patch |
 | :-: | :--- | :--- | :--- | :-: | :--- | :--- | :-: | :--- |
-| `[x]` | 1. Norteño / Tejano | **dev** | *"Huapango el cansado"* — Luis Octavio De la Rocha Solís | 1:53 | https://www.youtube.com/watch?v=aDy1-n0pGUs | Solo diatonic 6/8 *huapango*, parallel thirds (`dyads_thirds`) | `0.43` | [norteno_huapango.patch.json](norteno_huapango.patch.json) (32) |
+| `[x]` | 1. Norteño / Tejano | **dev** | *"Huapango el cansado"* — Luis Octavio De la Rocha Solís | 1:53 | https://www.youtube.com/watch?v=aDy1-n0pGUs | Solo diatonic 6/8 *huapango*, parallel thirds (`dyads_thirds`) | `0.45` | [norteno_huapango.patch.json](norteno_huapango.patch.json) (33) |
 | `[ ]` | 1. Norteño / Tejano | **holdout** | *"El dificultoso" (Polka)* — Oscar Castillo | 1:19 | https://www.youtube.com/watch?v=LWtIILs8smc | Approved solo diatonic polka | — | — |
-| `[x]` | 2. French Musette | **dev** | *"Java valse musette"* — Miroslaw Marks Repo | 1:20 | https://www.youtube.com/watch?v=N24bWYbyPow | Solo `wet_musette` 3/4 waltz | `0.47` | [french_musette.patch.json](french_musette.patch.json) (19) |
+| `[x]` | 2. French Musette | **dev** | *"Java valse musette"* — Miroslaw Marks Repo | 1:20 | https://www.youtube.com/watch?v=N24bWYbyPow | Solo `wet_musette` 3/4 waltz (fixed Bar 3 ornaments & D5 end) | `0.54` | [french_musette.patch.json](french_musette.patch.json) (17) |
 | `[ ]` | 2. French Musette | **holdout** | *"Sur mon Accordéon"* — René Grolier | 3:21 | https://www.youtube.com/watch?v=7lU7C4T3Gzs | Solo intro only (band enters later) | — | — |
-| `[x]` | 3. Alpine *Steirische* | **dev** | *"Rehragout"* — Schnefsky! | 1:40 | https://www.youtube.com/watch?v=430kIrJogkM | Solo room Steirische Harmonika (`dyads_thirds` + `wet_musette`) | `0.32` | [steirische_rehragout.patch.json](steirische_rehragout.patch.json) (23) |
+| `[x]` | 3. Alpine *Steirische* | **dev** | *"Rehragout"* — Schnefsky! | 1:40 | https://www.youtube.com/watch?v=430kIrJogkM | Solo room Steirische Harmonika (`dyads_thirds` + `wet_musette`) | `0.33` | [steirische_rehragout.patch.json](steirische_rehragout.patch.json) (22) |
 | `[ ]` | 3. Alpine *Steirische* | **holdout** | *"Auf der Streif GCFB"* — Tom Z. | 2:46 | https://www.youtube.com/watch?v=j2399KBQSAw | Ear-vetted solo room Steirische Harmonika | — | — |
 | `[ ]` | 4. Russian *Garmon* | **dev** | *"Очень веселый наигрыш на гармони"* — nikolay novikov | 1:32 | https://www.youtube.com/watch?v=Dd7KOI-0Pdo | Ear-vetted solo room Russian garmon, fast runs | — | — |
 | `[ ]` | 4. Russian *Garmon* | **holdout** | *"Яблочко"* — Сергей Алексеев | 1:40 | https://www.youtube.com/watch?v=IeaEPDXUoqk | Ear-vetted solo room Russian garmon, crisp & fast | — | — |

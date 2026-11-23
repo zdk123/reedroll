@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "draft_version": "0.2.0",
-  "draft_sha256": "d1b82b9efc62e1fe968a8a1accdd35bd1971c198e3ed54fc8b712c944edd3226",
+  "draft_version": "0.3.0",
+  "draft_sha256": "b4e74bd60a04a26892984ab054c718b37d60d3fe5f4d59e185036910543ed90a",
   "meta": {
     "tune": "mountain_road",
     "instrument": "fiddle",
@@ -82,14 +82,6 @@
       "reason": "spurious_split"
     },
     {
-      "op": "replace",
-      "measure": 3,
-      "beat": 1.0,
-      "dur_beats": 0.5,
-      "pitch": "A4",
-      "reason": "wrong_pitch"
-    },
-    {
       "op": "merge_tie",
       "measure": 3,
       "beat": 2.0,
@@ -102,14 +94,6 @@
       "beat": 2.5,
       "dur_beats": 0.5,
       "reason": "spurious_split"
-    },
-    {
-      "op": "replace",
-      "measure": 4,
-      "beat": 2.5,
-      "dur_beats": 0.5,
-      "pitch": "D4",
-      "reason": "wrong_pitch"
     },
     {
       "op": "replace",

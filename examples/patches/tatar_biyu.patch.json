@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "draft_version": "0.2.0",
-  "draft_sha256": "572fbb611ad5b537d69b21ac58c27a853fae33d002c1dc2960f8c7ae4439a0df",
+  "draft_version": "0.3.0",
+  "draft_sha256": "b24ea3d4df5311a66430609ec92d2198b89ff95883a34c81921264ba461aa906",
   "meta": {
     "tune": "tatar_biyu",
     "instrument": "bayan",
@@ -19,14 +19,6 @@
       "beat": 1.5,
       "dur_beats": 0.5,
       "pitch": "F5",
-      "reason": "wrong_pitch"
-    },
-    {
-      "op": "replace",
-      "measure": 1,
-      "beat": 2.0,
-      "dur_beats": 0.5,
-      "pitch": "G5",
       "reason": "wrong_pitch"
     },
     {
@@ -58,14 +50,6 @@
       "beat": 1.5,
       "dur_beats": 0.5,
       "pitch": "Eb5",
-      "reason": "wrong_pitch"
-    },
-    {
-      "op": "replace",
-      "measure": 2,
-      "beat": 2.5,
-      "dur_beats": 0.5,
-      "pitch": "G5",
       "reason": "wrong_pitch"
     },
     {

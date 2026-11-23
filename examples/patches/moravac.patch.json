@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "draft_version": "0.2.0",
-  "draft_sha256": "38a4d383a1604673e4ccfd626d6d255790279fbe7465955f1b61f9ca66b93fb0",
+  "draft_version": "0.3.0",
+  "draft_sha256": "fdee00ec3d9a8c3ad490cdc852594de13bcf1e106e16fd52673f4306b03811ff",
   "meta": {
     "tune": "moravac",
     "instrument": "accordion",
@@ -16,25 +16,9 @@
     {
       "op": "replace",
       "measure": 1,
-      "beat": 2.0,
-      "dur_beats": 0.5,
-      "pitch": "G5",
-      "reason": "wrong_pitch"
-    },
-    {
-      "op": "replace",
-      "measure": 1,
       "beat": 2.5,
       "dur_beats": 0.5,
       "pitch": "F#5",
-      "reason": "wrong_pitch"
-    },
-    {
-      "op": "replace",
-      "measure": 2,
-      "beat": 1.0,
-      "dur_beats": 0.5,
-      "pitch": "D5",
       "reason": "wrong_pitch"
     },
     {
@@ -145,15 +129,6 @@
       "beat": 2.0,
       "pitches": [],
       "reason": "spurious_note"
-    },
-    {
-      "op": "grace",
-      "measure": 2,
-      "beat": 1.5,
-      "pitches": [
-        "G5"
-      ],
-      "reason": "missed_ornament"
     },
     {
       "op": "articulate",

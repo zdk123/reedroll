@@ -9,7 +9,7 @@ Use this workflow whenever transcribing a solo or lightly accompanied folk phras
 
 ## 1. Check Tuning and Generate the Automated Draft
 
-Pick a `--profile` matching the lead instrument (`accordion`, `fiddle`, `lofi`, or `default`):
+Pick a `--profile` matching the lead instrument (`accordion`, `fiddle`, `lofi`, or `default`), and set `--lo` to the **lowest note of the melody** (not the left-hand chord register — setting `--lo` too low invites Stradella bass/chord bleed):
 
 ```bash
 reedroll tune recording.mp3 --start 0 --dur 20
@@ -19,7 +19,14 @@ reedroll draft recording.mp3 \
   --out work/draft.json --musicxml work/draft.musicxml
 ```
 
-If `--bpm` is omitted, `reedroll draft` estimates tempo from inter-onset intervals and prints it to stderr. Always pass `--bpm` in quarter-notes per minute (matching MusicXML `<sound tempo>`), including for compound meters like `6/8`.
+If `--bpm` is omitted, `reedroll draft` estimates tempo from inter-onset intervals and prints it to stderr (verify against the audio, as fast 16th-note runs can cause half/double-time estimates). Always pass `--bpm` in quarter-notes per minute (matching MusicXML `<sound tempo>`), including for compound meters like `6/8`.
+
+To visually and aurally audit any draft or patched score side-by-side against the pitch roll and original audio:
+
+```bash
+PYTHONPATH=src uv run --no-project --offline --python 3.11 --with pillow \
+  python3 tools/render_review.py --audio recording.mp3 --draft work/draft.json --out work/review.mp4
+```
 
 ## 2. Export Slowed Reference Clips and Audit Disputed Spots
 

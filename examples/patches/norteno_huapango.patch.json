@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "draft_version": "0.2.0",
-  "draft_sha256": "0f8bccb03feec37a270c61c2de454dfbd4f4c986a496b2933931853e96ea8a28",
+  "draft_version": "0.3.0",
+  "draft_sha256": "bf6218b1513bd14a2e36e5b927e9911bf7672542961869c21970c8564efa3f3f",
   "meta": {
     "tune": "norteno_huapango",
     "split": "dev",
@@ -211,6 +211,13 @@
       "op": "articulate",
       "measure": 2,
       "beat": 1.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 2,
+      "beat": 4.0,
       "reason": "articulation",
       "staccato": true
     },

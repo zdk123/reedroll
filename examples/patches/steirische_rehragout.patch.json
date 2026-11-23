@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "draft_version": "0.2.0",
-  "draft_sha256": "f70cb0cc444d25afc2924e3d5f6fdfd3d22064fd71ab2b5efcd3adcba74f3bfd",
+  "draft_version": "0.3.0",
+  "draft_sha256": "7266170eb6169b51acd0be4b3d36930239129772c0e151d2ab9f06f0e56b7827",
   "meta": {
     "tune": "steirische_rehragout",
     "split": "dev",
@@ -66,21 +66,6 @@
       "op": "merge_tie",
       "measure": 2,
       "beat": 2.25,
-      "dur_beats": 0.25,
-      "reason": "spurious_split"
-    },
-    {
-      "op": "replace",
-      "measure": 2,
-      "beat": 2.5,
-      "dur_beats": 0.25,
-      "pitch": "B4",
-      "reason": "wrong_pitch"
-    },
-    {
-      "op": "merge_tie",
-      "measure": 2,
-      "beat": 2.75,
       "dur_beats": 0.25,
       "reason": "spurious_split"
     },
@@ -179,6 +164,13 @@
       "beat": 2.0,
       "pitches": [],
       "reason": "spurious_note"
+    },
+    {
+      "op": "articulate",
+      "measure": 2,
+      "beat": 2.75,
+      "reason": "articulation",
+      "staccato": false
     },
     {
       "op": "articulate",
