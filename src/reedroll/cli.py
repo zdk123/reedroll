@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 from typing import List, Sequence
 
+from . import __version__
 from .analysis import (
     MODES,
     compute_pitch_roll,
@@ -14,7 +16,7 @@ from .analysis import (
     format_numeric_table,
     name_to_midi,
 )
-from .audio import export_clips, load_mono_pcm
+from .audio import CLIP_FORMATS, export_clips, load_mono_pcm
 
 
 def _parse_notes_arg(notes_str: str) -> List[int]:
@@ -72,7 +74,7 @@ def cmd_clip(args) -> int:
     speeds = [float(s) for s in args.speeds.split(",") if s.strip()]
     paths = export_clips(
         args.audio, args.out, start_s=args.start, dur_s=args.dur,
-        speeds=speeds, lofi_filter=args.lofi,
+        speeds=speeds, lofi_filter=args.lofi, audio_format=args.format,
     )
     for p in paths:
         print(p)
@@ -84,6 +86,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="reedroll",
         description="Goertzel piano-roll & slow-clip toolkit for accordion/bayan ornament transcription.",
     )
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     # roll
@@ -99,7 +102,7 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--hop", type=float, default=20.0, help="Hop step in ms (default: 20).")
     pr.add_argument("--numeric", action="store_true", help="Print numeric energies instead of ##/++/.. heatmap.")
     pr.add_argument("--thresh", type=float, default=0.50, help="Relative threshold for --numeric mode (default: 0.50).")
-    pr.add_argument("--min-energy", type=float, default=0.5, help="Skip quiet frames below this peak energy.")
+    pr.add_argument("--min-energy", type=float, default=0.005, help="Skip quiet frames below this peak amplitude (default: 0.005).")
     pr.add_argument("--a4", type=float, default=440.0, help="Reference A4 frequency in Hz (default: 440).")
     pr.add_argument("--auto-tune", action="store_true", help="Auto-estimate tape/record tuning offset before scanning.")
     pr.add_argument("--lofi", action="store_true", help="Apply 110Hz–4.8kHz bandpass via ffmpeg (for noisy/old records).")
@@ -124,6 +127,7 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--dur", type=float, required=True)
     pc.add_argument("--out", required=True, help="Output path prefix (e.g. clips/orn01 -> clips/orn01_norm.mp3, _x50.mp3).")
     pc.add_argument("--speeds", default="1.0,0.5", help="Comma-separated speeds (e.g. 1.0,0.5,0.35).")
+    pc.add_argument("--format", choices=CLIP_FORMATS, default="mp3", help="Output audio format (default: mp3).")
     pc.add_argument("--lofi", action="store_true")
     pc.set_defaults(func=cmd_clip)
 
@@ -133,7 +137,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
+        print(f"reedroll: error: {exc}", file=sys.stderr)
+        return 1
+    except subprocess.CalledProcessError as exc:
+        print(f"reedroll: error: ffmpeg exited with status {exc.returncode}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
