@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "draft_version": "0.2.0",
+  "draft_sha256": "0f8bccb03feec37a270c61c2de454dfbd4f4c986a496b2933931853e96ea8a28",
+  "meta": {
+    "tune": "norteno_huapango",
+    "split": "dev",
+    "instrument": "diatonic_accordion",
+    "accompaniment": "none",
+    "texture": "dyads_thirds",
+    "tradition": "norteno_huapango",
+    "tempo_feel": "steady",
+    "audio_quality": "modern_clean",
+    "reed_tuning": "swing",
+    "source_url": "https://www.youtube.com/watch?v=aDy1-n0pGUs"
+  },
+  "mutations": [
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 1.0,
+      "dur_beats": 1.0,
+      "pitch": "F5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 2.0,
+      "dur_beats": 1.0,
+      "pitch": "G5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 3.0,
+      "dur_beats": 1.0,
+      "pitch": "Ab5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 4.0,
+      "dur_beats": 1.0,
+      "pitch": "F5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 5.0,
+      "dur_beats": 1.0,
+      "pitch": "G5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 6.0,
+      "dur_beats": 1.0,
+      "pitch": "Ab5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 1.0,
+      "dur_beats": 1.0,
+      "pitch": "G5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 2.0,
+      "dur_beats": 2.0,
+      "pitch": "F5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 4.0,
+      "dur_beats": 1.0,
+      "pitch": "F5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 5.0,
+      "dur_beats": 1.0,
+      "pitch": "F5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 2,
+      "beat": 6.0,
+      "dur_beats": 1.0,
+      "pitch": "F5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 1.0,
+      "dur_beats": 0.25,
+      "pitch": "Eb5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "merge_tie",
+      "measure": 3,
+      "beat": 1.25,
+      "dur_beats": 0.25,
+      "reason": "spurious_split"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 1.5,
+      "dur_beats": 1.5,
+      "pitch": "Eb5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 3.0,
+      "dur_beats": 1.0,
+      "pitch": "D5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 4.0,
+      "dur_beats": 1.0,
+      "pitch": "Eb5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 5.0,
+      "dur_beats": 1.0,
+      "pitch": "D5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 6.0,
+      "dur_beats": 1.0,
+      "pitch": "C5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "articulate",
+      "measure": 1,
+      "beat": 1.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "grace",
+      "measure": 1,
+      "beat": 2.0,
+      "pitches": [],
+      "reason": "spurious_note"
+    },
+    {
+      "op": "articulate",
+      "measure": 1,
+      "beat": 2.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 1,
+      "beat": 4.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 1,
+      "beat": 5.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 1,
+      "beat": 6.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "grace",
+      "measure": 2,
+      "beat": 1.0,
+      "pitches": [],
+      "reason": "spurious_note"
+    },
+    {
+      "op": "articulate",
+      "measure": 2,
+      "beat": 1.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 2,
+      "beat": 5.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 2,
+      "beat": 6.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 3,
+      "beat": 3.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 3,
+      "beat": 4.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 3,
+      "beat": 5.0,
+      "reason": "articulation",
+      "staccato": true
+    },
+    {
+      "op": "articulate",
+      "measure": 3,
+      "beat": 6.0,
+      "reason": "articulation",
+      "staccato": true
+    }
+  ]
+}

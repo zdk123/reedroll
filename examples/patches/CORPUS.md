@@ -4,6 +4,7 @@ Tracks openly licensed (`CC0` / `CC BY`) accordion and free-reed recordings used
 
 **Statistical split rule:**
 - Every stratum has a matched **Dev** / **Holdout** pair with **unique songs and unique performers/uploaders globally** across the entire Dev vs. Holdout split.
+- **Within-track consistency check (optional, blinded):** For selected Dev tracks, reserve a second non-overlapping phrase (`phrase_b`) from the same recording to separate within-recording stability from across-performer generalization.
 - Iterate on `reedroll draft` heuristics and `SKILL.md` using **Baseline + Dev** only.
 - Keep **Holdout** locked until the final batch evaluation/calibration pass.
 
@@ -26,7 +27,7 @@ Tracks openly licensed (`CC0` / `CC BY`) accordion and free-reed recordings used
 
 | Status | Stratum | Split | Title & Performer | Dur | URL (Verified CC BY) | Key Acoustic Variable | Untouched F1 | Patch |
 | :-: | :--- | :--- | :--- | :-: | :--- | :--- | :-: | :--- |
-| `[ ]` | 1. Norteño / Tejano | **dev** | *"Huapango el cansado"* — Luis Octavio De la Rocha Solís | 1:53 | https://www.youtube.com/watch?v=aDy1-n0pGUs | Diatonic button box, 6/8 *huapango* | — | — |
+| `[x]` | 1. Norteño / Tejano | **dev** | *"Huapango el cansado"* — Luis Octavio De la Rocha Solís | 1:53 | https://www.youtube.com/watch?v=aDy1-n0pGUs | Diatonic button box, 6/8 *huapango* (`dyads_thirds`) | `0.43` | [norteno_huapango.patch.json](norteno_huapango.patch.json) (32) |
 | `[ ]` | 1. Norteño / Tejano | **holdout** | *"El dificultoso" (Polka)* — Oscar Castillo | 1:19 | https://www.youtube.com/watch?v=LWtIILs8smc | Diatonic button box, fast polka | — | — |
 | `[ ]` | 2. Tango (Bandoneón) | **dev** | *"Inquietud"* — Carlos Pazo | 3:11 | https://www.youtube.com/watch?v=cv9Vzix5S0g | Solo bandoneón, rubato & staccato | — | — |
 | `[ ]` | 2. Tango (Bandoneón) | **holdout** | *"Loro"* — Ramiro Boero | 3:40 | https://www.youtube.com/watch?v=CoOcVRwPjII | Solo bandoneón, syncopated phrasing | — | — |

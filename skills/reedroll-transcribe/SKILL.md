@@ -19,7 +19,7 @@ reedroll draft recording.mp3 \
   --out work/draft.json --musicxml work/draft.musicxml
 ```
 
-If `--bpm` is omitted, `reedroll draft` estimates tempo from inter-onset intervals and prints it to stderr.
+If `--bpm` is omitted, `reedroll draft` estimates tempo from inter-onset intervals and prints it to stderr. Always pass `--bpm` in quarter-notes per minute (matching MusicXML `<sound tempo>`), including for compound meters like `6/8`.
 
 ## 2. Export Slowed Reference Clips and Audit Disputed Spots
 
@@ -49,8 +49,10 @@ Record structured song metadata in `meta` so downstream `reedroll stats --by <fi
   "draft_sha256": "<sha256 printed by reedroll draft>",
   "meta": {
     "tune": "tatar_biyu",
+    "split": "baseline",
     "instrument": "bayan",
     "accompaniment": "lh_bass_chords",
+    "texture": "monophonic",
     "tradition": "tatar_dance",
     "tempo_feel": "steady",
     "audio_quality": "modern_clean",
@@ -86,7 +88,7 @@ Record structured song metadata in `meta` so downstream `reedroll stats --by <fi
 - **Avoid `rewrite_measure` unless necessary:** Use atomic ops with accurate `reason` tags so patch stats remain informative.
 
 ### Canonical `reason` Tags
-`octave_ghost`, `lh_bleed`, `missed_ornament`, `spurious_split`, `grid_drift`, `staccato_truncation`, `slide_missed`, `double_stop`, `wrong_pitch`, `spurious_note`, `timing`, `articulation`, `other`.
+`octave_ghost`, `lh_bleed`, `voice_bounce`, `missed_ornament`, `spurious_split`, `grid_drift`, `staccato_truncation`, `slide_missed`, `double_stop`, `wrong_pitch`, `spurious_note`, `timing`, `articulation`, `other`.
 
 ## 4. Apply, Listen Back, and Inspect Stats
 
@@ -105,4 +107,5 @@ reedroll stats examples/patches/*.patch.json --by accompaniment
 | **Ultra-short mordent / snap** (`missed_ornament`) | Any fast folk tune | Run `--mode hps --win 16 --hop 5 --numeric` over the 100 ms attack/mordent window. | `mordent` or `grace` |
 | **Bow slide** (`slide_missed`) | `instrument=fiddle` | Hear pitch scoop in `x50` clip; brief energy in `m - 1` before `m`. | `grace` with `"slide": true` |
 | **Wet-reed / bow split** (`spurious_split`) | `reed_tuning=wet_musette` or `fiddle` | Sustained single note shattered into repeated same-pitch fragments. | `merge_tie` |
+| **Parallel-third voice bounce** (`voice_bounce`) | `texture=dyads_thirds` (Norteño, Cajun) | Two simultaneous RH reeds (3-4 st apart) appear in `--numeric` roll; monophonic Viterbi bounces between lower and upper voice. Transcribe the upper melody voice consistently. | `replace` / `merge_tie` |
 | **Rubato bar drift** (`grid_drift`) | `tempo_feel=rubato` or `asymmetric` | Whole bar offset by a 16th or 8th relative to downbeat. | `bar_starts_s` anchor |
