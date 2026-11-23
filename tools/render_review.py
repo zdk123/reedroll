@@ -136,8 +136,12 @@ def render_review_video(
         win_ms=20.0, hop_ms=12.0, mode="hps", a4_hz=draft.a4_hz,
     )
 
+    # Scale page width generously for dense 4/4 or 6/8 excerpts so MuseScore never wraps onto 2 systems
+    pw = 2200 if draft.total_slots >= 96 else 1600
+    smm = 6.2 if draft.total_slots >= 96 else 7.4
     xml_str = draft_to_musicxml(
-        draft, instrument_name=instrument_name, midi_program=midi_program, page_width=1360,
+        draft, instrument_name=instrument_name, midi_program=midi_program,
+        page_width=pw, scaling_mm=smm,
     )
 
     with tempfile.TemporaryDirectory() as tmp:

@@ -17,7 +17,7 @@ from .analysis import (
     name_to_midi,
 )
 
-DRAFT_VERSION = "0.2.0"
+DRAFT_VERSION = "0.3.0"
 
 _PC_SHARP: Dict[int, Tuple[str, int]] = {
     0: ("C", 0), 1: ("C", 1), 2: ("D", 0), 3: ("D", 1), 4: ("E", 0), 5: ("F", 0),
@@ -99,11 +99,13 @@ class DraftParams:
     hop_ms: float = 10.0
     variable_q: bool = True
     switch_pen: float = 0.24
-    large_leap_pen: float = 0.018
+    large_leap_pen: float = 0.045
     onset_thresh_ratio: float = 0.25
     sustain_thresh_ratio: float = 0.13
     octave_ghost_ratio: float = 1.70
     twelfth_ghost_ratio: float = 3.20
+    double_octave_ghost_ratio: float = 3.60
+    skyline_bias: float = 0.0
     dip_split_ratio: float = 0.30
     min_split_ms: float = 90.0
     leap_blip_max_ms: float = 55.0
@@ -117,6 +119,7 @@ class DraftParams:
     detect_slides: bool = False
     elastic_grid: bool = True
     elastic_stretch: float = 0.14
+    ornament_32nd_max_ms: float = 82.0
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -134,12 +137,14 @@ PROFILES: Dict[str, DraftParams] = {
         octave_ghost_ratio=1.55,
         onset_thresh_ratio=0.27,
         lh_bleed_peak_ratio=0.36,
+        skyline_bias=0.010,
         detect_slides=False,
     ),
     "fiddle": DraftParams(
         octave_ghost_ratio=2.20,
         onset_thresh_ratio=0.22,
         lh_bleed_peak_ratio=0.0,
+        skyline_bias=0.0,
         dip_split_ratio=0.34,
         switch_pen=0.22,
         detect_slides=True,
@@ -489,8 +494,9 @@ def _scan_micro_ornaments(
                             if 2 <= run_len <= 8 and max(run_peaks) >= max(onset_thresh, 0.45 * ev.peak):
                                 ev.grace_prefix.append(g_midi)
 
-        # 2. Intra-note upper/lower cut or mordent scan inside sustained notes (>= 130 ms)
-        if ev.dur_s >= 0.13:
+        # 2. Intra-note upper/lower cut or mordent scan inside sustained notes (>= 140 ms).
+        # Skip low notes below C5 (72) where a 14 ms window has <7 cycles and blurs adjacent semitones.
+        if ev.dur_s >= 0.14 and ev.midi >= 72:
             cand_notes = [
                 m for m in range(ev.midi - 3, ev.midi + 4)
                 if midi_lo <= m <= midi_hi
@@ -502,22 +508,21 @@ def _scan_micro_ornaments(
                 target_col = cand_notes.index(ev.midi)
                 best_cols = [r.index(max(r)) for r in rows]
                 best_vals = [max(r) for r in rows]
-                # Find a brief excursion (2..8 frames = 10..40 ms) away from target_col and back
+                # Require >= 4 frames (20 ms) and strong contrast (> 1.45x) to avoid reed-beating phantoms
                 excursion: Optional[Tuple[int, int, int]] = None
                 k = 2
                 while k < len(ts) - 2:
-                    if best_cols[k] != target_col and best_vals[k] >= max(onset_thresh, 0.48 * ev.peak):
+                    if best_cols[k] != target_col and best_vals[k] >= max(onset_thresh, 0.55 * ev.peak):
                         j = k + 1
                         while j < len(ts) - 1 and best_cols[j] == best_cols[k]:
                             j += 1
                         run_len = j - k
-                        # Must be clearly surrounded by target_col on both sides
                         if (
-                            2 <= run_len <= 8
+                            4 <= run_len <= 9
                             and best_cols[k - 1] == target_col
                             and best_cols[j] == target_col
                             and max(rows[x][best_cols[k]] for x in range(k, j))
-                            > 1.15 * min(rows[x][target_col] for x in range(k, j))
+                            > 1.45 * min(rows[x][target_col] for x in range(k, j))
                         ):
                             excursion = (k, j, cand_notes[best_cols[k]])
                             break
@@ -704,7 +709,7 @@ def extract_notes(
     if not times_hps:
         return []
 
-    fund_lo = max(36, midi_lo - 19)
+    fund_lo = max(36, midi_lo - 24)
     fund_notes = list(range(fund_lo, midi_hi + 1))
     _, e_fund = _compute_adaptive_roll(
         mono, sr, start_s, fund_notes, p.hop_ms, "fundamental", a4_hz, p.win_ms, p.variable_q,
@@ -715,7 +720,7 @@ def extract_notes(
     offset = midi_lo - fund_lo
     scale_pcs = diatonic_pitch_classes(key_fifths) if key_fifths is not None else set()
 
-    # Per-frame score matrix with 2nd-harmonic (-12) and 3rd-harmonic (-19) ghost attenuation
+    # Per-frame score matrix with 2nd (-12), 3rd (-19), and 4th (-24) harmonic ghost attenuation
     scores: List[List[float]] = []
     frame_peaks: List[float] = []
     for fi in range(n_frames):
@@ -729,7 +734,7 @@ def extract_notes(
 
             val = (h_val ** 0.75) * (max(f_val, 1e-6) ** 0.25)
 
-            # 2nd-harmonic (octave) ghost suppression: attenuate combined score strongly
+            # 2nd-harmonic (octave) ghost suppression
             if f_idx >= 12:
                 f_sub = f_row[f_idx - 12]
                 if f_sub > p.octave_ghost_ratio * f_val + 1e-6:
@@ -742,6 +747,13 @@ def extract_notes(
                 if f_sub19 > p.twelfth_ghost_ratio * f_val + 1e-6:
                     excess19 = f_sub19 / max(p.twelfth_ghost_ratio * f_val, 1e-6)
                     val *= 0.30 / (excess19 ** 1.5)
+
+            # 4th-harmonic (two octaves below, common on accordion LH bass reeds)
+            if f_idx >= 24:
+                f_sub24 = f_row[f_idx - 24]
+                if f_sub24 > p.double_octave_ghost_ratio * f_val + 1e-6:
+                    excess24 = f_sub24 / max(p.double_octave_ghost_ratio * f_val, 1e-6)
+                    val *= 0.35 / (excess24 ** 1.5)
 
             s_row.append(val)
         scores.append(s_row)
@@ -774,7 +786,9 @@ def extract_notes(
                 emit.append(0.0)
             else:
                 bonus = p.diatonic_bonus if (scale_pcs and (target_notes[ni] % 12) in scale_pcs) else 0.0
-                emit.append(gain * norm[ni] + bonus)
+                # Mild upper-voice tie-breaker when a higher reed competes strongly (>= 0.72 of peak)
+                sky = (p.skyline_bias * ni) if (p.skyline_bias > 0.0 and norm[ni] >= 0.72) else 0.0
+                emit.append(gain * norm[ni] + bonus + sky)
         # Silence emission competes strongly when frame energy is below onset_thresh
         if not active:
             emit.append(0.98)
@@ -803,8 +817,8 @@ def extract_notes(
                     pen += new_note_extra
                     if best_prev_idx != SIL:
                         dist = abs(st - best_prev_idx)
-                        if dist > 7:
-                            pen += (dist - 7) * p.large_leap_pen
+                        if dist > 5:
+                            pen += (dist - 5) * p.large_leap_pen
                 cand = best_prev_val - pen
                 if cand > best_v:
                     best_v = cand
@@ -817,7 +831,9 @@ def extract_notes(
                 for ps in range(lo_p, hi_p + 1):
                     if ps == st:
                         continue
-                    cand = prev[ps] - (p.switch_pen + new_note_extra)
+                    dist = abs(st - ps)
+                    extra_leap = ((dist - 5) * p.large_leap_pen) if dist > 5 else 0.0
+                    cand = prev[ps] - (p.switch_pen + new_note_extra + extra_leap)
                     if cand > best_v:
                         best_v = cand
                         best_p = ps
@@ -1165,11 +1181,20 @@ def quantize_to_draft(
         phase_offset_s=phase_offset_s, bar_starts_s=bar_starts_s,
     )
 
-    # Pass 1: Quantize all onsets first
+    # Pass 1: Quantize all onsets first.
+    # Snap normal notes (>= ornament_32nd_max_ms) onto the 16th-note grid (even slots)
+    # so swung 8ths don't turn into tied 32nd-note jitter, while reserving 32nd slots
+    # strictly for genuine fast ornaments (< ornament_32nd_max_ms).
+    orn_32_max_s = min(p.ornament_32nd_max_ms / 1000.0, 0.28 * beat_dur)
     onsets_i0: List[int] = []
-    for ev in main_events:
+    for idx, ev in enumerate(main_events):
         sf = _map_time_to_slot_float(ev.start_s, bar_bounds, slots_per_bar)
-        i0 = max(0, min(total_slots - 1, int(round(sf))))
+        prev_was_orn = idx > 0 and main_events[idx - 1].dur_s < orn_32_max_s
+        is_orn = ev.dur_s < orn_32_max_s or prev_was_orn
+        if is_orn or divisions < 8:
+            i0 = max(0, min(total_slots - 1, int(round(sf))))
+        else:
+            i0 = max(0, min(total_slots - 2, int(round(sf / 2.0)) * 2))
         if onsets_i0 and i0 <= onsets_i0[-1]:
             i0 = min(total_slots - 1, onsets_i0[-1] + 1)
         onsets_i0.append(i0)
@@ -1323,6 +1348,7 @@ def draft_to_musicxml(
     instrument_name: str = "Accordion",
     midi_program: int = 22,
     page_width: int = 1260,
+    scaling_mm: float = 8.2,
 ) -> str:
     """Render a ScoreDraft to clean MusicXML 4.0 (playable & renderable in MuseScore 4)."""
     beats, beat_type = draft.time_sig
@@ -1427,7 +1453,7 @@ def draft_to_musicxml(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<score-partwise version="4.0">\n'
         "  <defaults>\n"
-        "    <scaling><millimeters>8.2</millimeters><tenths>40</tenths></scaling>\n"
+        f"    <scaling><millimeters>{scaling_mm:.1f}</millimeters><tenths>40</tenths></scaling>\n"
         f"    <page-layout><page-height>420</page-height><page-width>{page_width}</page-width>"
         "<page-margins><left-margin>22</left-margin><right-margin>22</right-margin>"
         "<top-margin>12</top-margin><bottom-margin>12</bottom-margin></page-margins></page-layout>\n"
