@@ -45,6 +45,10 @@ _PC_SHARP = {
     0: ("C", 0), 1: ("C", 1), 2: ("D", 0), 3: ("D", 1), 4: ("E", 0), 5: ("F", 0),
     6: ("F", 1), 7: ("G", 0), 8: ("G", 1), 9: ("A", 0), 10: ("A", 1), 11: ("B", 0),
 }
+_PC_FLAT = {
+    0: ("C", 0), 1: ("D", -1), 2: ("D", 0), 3: ("E", -1), 4: ("E", 0), 5: ("F", 0),
+    6: ("G", -1), 7: ("G", 0), 8: ("A", -1), 9: ("A", 0), 10: ("B", -1), 11: ("B", 0),
+}
 
 
 @dataclass(frozen=True)
@@ -88,6 +92,9 @@ class DemoSpec:
     page_width: int = 1260
     preview_frac: float = 0.65
     filter_bp_hi: bool = True
+    roll_sr: int = 12000
+    instrument_name: str = "Accordion"
+    midi_program: int = 22
 
 
 def _find_musescore() -> str:
@@ -156,7 +163,12 @@ def _r_xml(dur: int, ntype: str, dots: int = 0) -> str:
     return f"<note><rest/><duration>{dur}</duration><type>{ntype}</type>{dt}</note>"
 
 
-def _wrap_musicxml(measures: Sequence[str], page_width: int = 1260) -> str:
+def _wrap_musicxml(
+    measures: Sequence[str],
+    page_width: int = 1260,
+    instrument_name: str = "Accordion",
+    midi_program: int = 22,
+) -> str:
     body = "".join(f'<measure number="{i + 1}">{m}</measure>' for i, m in enumerate(measures))
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -173,8 +185,8 @@ def _wrap_musicxml(measures: Sequence[str], page_width: int = 1260) -> str:
         "    </page-layout>\n"
         "  </defaults>\n"
         '  <part-list><score-part id="P1"><part-name></part-name>'
-        '<score-instrument id="P1-I1"><instrument-name>Accordion</instrument-name></score-instrument>'
-        '<midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>22</midi-program></midi-instrument>'
+        f'<score-instrument id="P1-I1"><instrument-name>{instrument_name}</instrument-name></score-instrument>'
+        f'<midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>{midi_program}</midi-program></midi-instrument>'
         "</score-part></part-list>\n"
         f'  <part id="P1">{body}</part>\n'
         "</score-partwise>\n"
@@ -257,6 +269,122 @@ def verified_moravac_musicxml(bpm: float = 121.2) -> str:
     return _wrap_musicxml([m1, m2, m3, m4], page_width=1120)
 
 
+def verified_mountain_road_musicxml(bpm: float = 200.8) -> str:
+    """Verified 4-measure D-major 4/4 Irish fiddle reel phrase transcribed with reedroll (3.92-8.70s)."""
+    m1 = (
+        "<attributes><divisions>8</divisions><key><fifths>2</fifths></key>"
+        "<time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"
+        f'<direction placement="above"><sound tempo="{bpm:.1f}"/></direction>'
+        + _n_xml("F", 4, 4, "eighth", alter=1)
+        + _n_xml("A", 4, 4, "eighth")
+        + _n_xml("F", 4, 4, "eighth", alter=1)
+        + _n_xml("G", 4, 4, "eighth")
+        + _n_xml("F", 4, 4, "eighth", alter=1)
+        + _n_xml("G", 4, 4, "eighth")
+        + _n_xml("E", 4, 4, "eighth")
+        + _n_xml("F", 4, 4, "eighth", alter=1)
+    )
+    m2 = (
+        _n_xml("D", 4, 6, "eighth", dots=1)
+        + _n_xml("E", 4, 2, "16th")
+        + _n_xml("F", 4, 8, "quarter", alter=1)
+        + _n_xml("A", 4, 4, "eighth")
+        + _n_xml("F", 4, 6, "eighth", alter=1, dots=1)
+        + _n_xml("B", 4, 0, "eighth", grace=True, slur="start")
+        + _n_xml("F", 4, 6, "eighth", alter=1, dots=1, slur="stop")
+    )
+    m3 = (
+        _n_xml("A", 4, 4, "eighth")
+        + _n_xml("F", 4, 4, "eighth", alter=1)
+        + _n_xml("D", 4, 0, "eighth", grace=True, slur="start")
+        + _n_xml("F", 4, 4, "eighth", alter=1, slur="stop")
+        + _n_xml("F", 4, 4, "eighth", alter=1)
+        + _n_xml("A", 4, 4, "eighth")
+        + _n_xml("F", 4, 4, "eighth", alter=1)
+        + _n_xml("E", 4, 4, "eighth")
+        + _n_xml("F", 4, 4, "eighth", alter=1)
+    )
+    m4 = (
+        _n_xml("D", 4, 8, "quarter")
+        + _n_xml("F", 4, 4, "eighth", alter=1)
+        + _n_xml("D", 4, 4, "eighth")
+        + _n_xml("A", 4, 8, "quarter")
+        + _n_xml("B", 4, 4, "eighth")
+        + _n_xml("A", 4, 4, "eighth")
+    )
+    return _wrap_musicxml([m1, m2, m3, m4], page_width=1360, instrument_name="Violin", midi_program=41)
+
+
+def verified_rebetiko_musicxml(bpm: float = 127.6) -> str:
+    """Verified 5-measure 2/4 Greek Rebetiko accordion phrase transcribed with reedroll (10.42-15.12s)."""
+    m1 = (
+        "<attributes><divisions>8</divisions><key><fifths>0</fifths></key>"
+        "<time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"
+        f'<direction placement="above"><sound tempo="{bpm:.1f}"/></direction>'
+        + _n_xml("G", 5, 6, "eighth", alter=1, dots=1, accidental="sharp")
+        + _n_xml("A", 5, 2, "16th")
+        + _n_xml("B", 5, 4, "eighth")
+        + _n_xml("C", 6, 4, "eighth")
+    )
+    m2 = (
+        _n_xml("D", 6, 4, "eighth")
+        + _n_xml("C", 6, 0, "eighth", grace=True, slur="start")
+        + _n_xml("D", 6, 4, "eighth", slur="stop")
+        + _n_xml("B", 5, 4, "eighth")
+        + _n_xml("A", 5, 4, "eighth")
+    )
+    m3 = (
+        _n_xml("C", 6, 4, "eighth")
+        + _n_xml("C", 6, 4, "eighth")
+        + _n_xml("A", 5, 4, "eighth")
+        + _n_xml("G", 5, 4, "eighth", alter=1, accidental="sharp")
+    )
+    m4 = (
+        _n_xml("A", 5, 3, "16th", dots=1, slur="start")
+        + _n_xml("G", 5, 1, "32nd", alter=1, accidental="sharp")
+        + _n_xml("A", 5, 4, "eighth", slur="stop")
+        + _n_xml("F", 5, 4, "eighth")
+        + _n_xml("E", 5, 4, "eighth")
+    )
+    m5 = _n_xml("D", 5, 8, "quarter") + _n_xml("D", 5, 8, "quarter")
+    return _wrap_musicxml([m1, m2, m3, m4, m5], page_width=1260)
+
+
+def verified_tatar_biyu_musicxml(bpm: float = 171.4) -> str:
+    """Verified 4-measure Bb-major 2/4 Tatar dance phrase transcribed with reedroll (11.02-13.82s)."""
+    m1 = (
+        "<attributes><divisions>8</divisions><key><fifths>-2</fifths></key>"
+        "<time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"
+        f'<direction placement="above"><sound tempo="{bpm:.1f}"/></direction>'
+        + _n_xml("E", 5, 4, "eighth", alter=-1)
+        + _n_xml("F", 5, 4, "eighth")
+        + _n_xml("G", 5, 4, "eighth")
+        + _n_xml("B", 5, 4, "eighth", alter=-1)
+    )
+    m2 = (
+        _n_xml("F", 5, 4, "eighth")
+        + _n_xml("E", 5, 4, "eighth", alter=-1)
+        + _n_xml("F", 5, 4, "eighth")
+        + _n_xml("G", 5, 4, "eighth")
+    )
+    m3 = (
+        _n_xml("F", 5, 1, "32nd", slur="start")
+        + _n_xml("G", 5, 1, "32nd")
+        + _n_xml("F", 5, 2, "16th", slur="stop")
+        + _n_xml("E", 5, 4, "eighth", alter=-1)
+        + _n_xml("C", 5, 4, "eighth")
+        + _n_xml("E", 5, 4, "eighth", alter=-1)
+    )
+    m4 = (
+        _n_xml("G", 5, 4, "eighth")
+        + _n_xml("F", 5, 2, "16th")
+        + _n_xml("B", 5, 2, "16th", alter=-1)
+        + _n_xml("F", 5, 4, "eighth", staccato=True)
+        + _r_xml(4, "eighth")
+    )
+    return _wrap_musicxml([m1, m2, m3, m4], page_width=1140)
+
+
 DEMOS: Dict[str, DemoSpec] = {
     "dalapolska": DemoSpec(
         key="dalapolska",
@@ -324,6 +452,116 @@ DEMOS: Dict[str, DemoSpec] = {
         preview_frac=0.78,
         filter_bp_hi=True,
     ),
+    "mountain_road": DemoSpec(
+        key="mountain_road",
+        title='reedroll vs. basic-pitch: Irish solo fiddle "The Mountain Road" (CC BY)',
+        source_line="Tim Cornell / YouTube (CC BY)",
+        source_url="https://www.youtube.com/watch?v=vFkFuFpyY4I",
+        license_tag="CC BY",
+        start_s=3.92,
+        dur_s=4.78,
+        bpm=200.8,
+        lo_note="C#4",
+        hi_note="C5",
+        key_fifths=2,
+        beats=4,
+        beat_type=4,
+        n_measures=4,
+        orn_zones=[
+            OrnZone(4.76, 4.92, "O1: G4", "NO G4", "top"),
+            OrnZone(5.39, 5.52, "O2: E4", "NO E4", "bot"),
+            OrnZone(6.11, 6.20, "O3: B4 cut", "MISSED", "top"),
+            OrnZone(7.24, 7.39, "O4: E4", "NO E4", "bot"),
+        ],
+        rr_subtitle="MuseScore 4 (Violin): reel cuts & passing notes resolved",
+        bp_subtitle_suffix="notes | drops O1 G4, O2 E4, O3 B4 cut & O4 E4",
+        verified_xml=verified_mountain_road_musicxml,
+        tune_start_s=2.0,
+        tune_dur_s=20.0,
+        win_ms=20.0,
+        hop_ms=15.0,
+        min_energy=0.015,
+        rel_thresh=0.52,
+        label_all_notes=True,
+        page_width=1360,
+        preview_frac=0.47,
+        filter_bp_hi=True,
+        roll_sr=24000,
+        instrument_name="Violin",
+        midi_program=41,
+    ),
+    "rebetiko": DemoSpec(
+        key="rebetiko",
+        title='reedroll vs. basic-pitch: Greek Rebetiko solo accordion (CC BY)',
+        source_line="Zacharias Vamvakousis / YouTube (CC BY)",
+        source_url="https://www.youtube.com/watch?v=FjVZQhFi7lM",
+        license_tag="CC BY",
+        start_s=10.42,
+        dur_s=4.70,
+        bpm=127.6,
+        lo_note="D5",
+        hi_note="E6",
+        key_fifths=0,
+        beats=2,
+        beat_type=4,
+        n_measures=5,
+        orn_zones=[
+            OrnZone(10.76, 10.90, "O1: A5", "MISSED", "top"),
+            OrnZone(11.57, 11.73, "O2: [C6]D6", "NO C6", "bot"),
+            OrnZone(13.41, 13.54, "O3: A5-G#5-A5", "NO G#5", "top"),
+        ],
+        rr_subtitle="MuseScore 4: hijaz G#5 mordent, C6 snap & A5 pickup",
+        bp_subtitle_suffix="RH notes | drops O1 A5 (200 ms), O2 C6 & O3 G#5",
+        verified_xml=verified_rebetiko_musicxml,
+        tune_start_s=6.0,
+        tune_dur_s=20.0,
+        win_ms=20.0,
+        hop_ms=15.0,
+        min_energy=0.0025,
+        rel_thresh=0.52,
+        label_all_notes=False,
+        range_tag=" (RH D5–E6)",
+        page_width=1260,
+        preview_frac=0.65,
+        filter_bp_hi=True,
+        roll_sr=24000,
+    ),
+    "tatar_biyu": DemoSpec(
+        key="tatar_biyu",
+        title='reedroll vs. basic-pitch: Tatar solo bayan dance (CC BY)',
+        source_line="Tatar-Bashkir Garmun-Bayan / YouTube (CC BY)",
+        source_url="https://www.youtube.com/watch?v=r5SRsA4kLnE",
+        license_tag="CC BY",
+        start_s=11.02,
+        dur_s=2.80,
+        bpm=171.4,
+        lo_note="B4",
+        hi_note="C6",
+        key_fifths=-2,
+        beats=2,
+        beat_type=4,
+        n_measures=4,
+        orn_zones=[
+            OrnZone(11.95, 12.08, "O1: Eb5", "NO Eb5", "top"),
+            OrnZone(12.42, 12.64, "O2: F5-G5-F5", "SMEARED", "top"),
+            OrnZone(12.66, 12.96, "O3: Eb5-C5", "F5 SMEAR", "bot"),
+        ],
+        rr_subtitle="MuseScore 4: pentatonic F5-G5-F5 mordent & Eb5 cuts resolved",
+        bp_subtitle_suffix="RH notes | drops O1 Eb5 & smears O2-O3 over 430 ms F5",
+        verified_xml=verified_tatar_biyu_musicxml,
+        tune_start_s=4.0,
+        tune_dur_s=20.0,
+        win_ms=20.0,
+        hop_ms=15.0,
+        min_energy=0.010,
+        rel_thresh=0.52,
+        label_all_notes=True,
+        range_tag=" (RH B4–C6)",
+        page_width=1140,
+        preview_frac=0.55,
+        filter_bp_hi=True,
+        roll_sr=24000,
+    ),
 }
 
 
@@ -380,7 +618,8 @@ def basic_pitch_events_to_musicxml(
                 tie_open = False
                 items.append(f"<note><rest/><duration>{span}</duration><type>{ntype}</type>{dot_xml}</note>")
             else:
-                step, alter = _PC_SHARP[cur_m % 12]
+                pc_map = _PC_FLAT if spec.key_fifths < 0 else _PC_SHARP
+                step, alter = pc_map[cur_m % 12]
                 alt = f"<alter>{alter}</alter>" if alter else ""
                 octv = cur_m // 12 - 1
                 ties = ""
@@ -399,7 +638,12 @@ def basic_pitch_events_to_musicxml(
                 tie_open = continues
             s_i += span
         measures.append("".join(items))
-    return _wrap_musicxml(measures, page_width=spec.page_width)
+    return _wrap_musicxml(
+        measures,
+        page_width=spec.page_width,
+        instrument_name=spec.instrument_name,
+        midi_program=spec.midi_program,
+    )
 
 
 def engrave_and_synthesize(
@@ -461,7 +705,7 @@ def render_demo(
     )
     cents, a4_hz = estimate_tuning(tune_m, tune_sr)
     mono, sr = load_mono_pcm(
-        audio_path, start_s=spec.start_s, dur_s=spec.dur_s, target_sr=12000
+        audio_path, start_s=spec.start_s, dur_s=spec.dur_s, target_sr=spec.roll_sr
     )
     roll = compute_pitch_roll(
         mono,
