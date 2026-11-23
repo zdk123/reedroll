@@ -10,7 +10,7 @@ Tracks openly licensed (`CC0` / `CC BY`) accordion and free-reed recordings used
 
 ---
 
-## Baseline (Already Completed — Accordion / Bayan)
+## Baseline (Already Completed — Solo Accordion / Bayan)
 
 | Status | Tune Key | Split | Tradition | Instrument | Accompaniment | Source (License) | Untouched F1 | Patch |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- | :-: | :--- |
@@ -23,36 +23,33 @@ Tracks openly licensed (`CC0` / `CC BY`) accordion and free-reed recordings used
 
 ---
 
-## Stage 1: Solo Accordion & Free-Reed (9 Matched Pairs = 18 Tunes)
+## Stage 1: Solo Accordion & Free-Reed (Vetted)
 
-| Status | Stratum | Split | Title & Performer | Dur | URL (Verified CC BY) | Key Acoustic Variable | Untouched F1 | Patch |
+| Status | Stratum | Split | Title & Performer | Dur | URL (Verified CC BY) | Notes | Untouched F1 | Patch |
 | :-: | :--- | :--- | :--- | :-: | :--- | :--- | :-: | :--- |
-| `[x]` | 1. Norteño / Tejano | **dev** | *"Huapango el cansado"* — Luis Octavio De la Rocha Solís | 1:53 | https://www.youtube.com/watch?v=aDy1-n0pGUs | Diatonic button box, 6/8 *huapango* (`dyads_thirds`) | `0.43` | [norteno_huapango.patch.json](norteno_huapango.patch.json) (32) |
-| `[ ]` | 1. Norteño / Tejano | **holdout** | *"El dificultoso" (Polka)* — Oscar Castillo | 1:19 | https://www.youtube.com/watch?v=LWtIILs8smc | Diatonic button box, fast polka | — | — |
-| `[ ]` | 2. Tango (Bandoneón) | **dev** | *"Inquietud"* — Carlos Pazo | 3:11 | https://www.youtube.com/watch?v=cv9Vzix5S0g | Solo bandoneón, rubato & staccato | — | — |
-| `[ ]` | 2. Tango (Bandoneón) | **holdout** | *"Loro"* — Ramiro Boero | 3:40 | https://www.youtube.com/watch?v=CoOcVRwPjII | Solo bandoneón, syncopated phrasing | — | — |
-| `[ ]` | 3. Tango (Accordion) | **dev** | *"Libertango"* — Marco Lo Russo | 4:19 | https://www.youtube.com/watch?v=UeJ9zrJNvz4 | Solo concert accordion tango | — | — |
-| `[ ]` | 3. Tango (Accordion) | **holdout** | *"Pondicherry Tango"* — Official Maestro | 3:13 | https://www.youtube.com/watch?v=xzZxbiSXmi0 | Solo accordion tango phrasing | — | — |
-| `[ ]` | 4. Jazz Accordion | **dev** | *"Anthropology"* — João Barradas | 0:44 | https://www.youtube.com/watch?v=2q0iHd7Yxtk | Dry-tuned fast chromatic bebop | — | — |
-| `[ ]` | 4. Jazz Accordion | **holdout** | *"French Cafe Jazz Solo"* — Soul of Sounds | 2:17 | https://www.youtube.com/watch?v=078YOlvxcnk | Solo swing jazz accordion | — | — |
-| `[ ]` | 5. French Musette | **dev** | *"Java valse musette"* — Miroslaw Marks Repo | 1:20 | https://www.youtube.com/watch?v=N24bWYbyPow | `reed_tuning=wet_musette` 3/4 waltz | — | — |
-| `[ ]` | 5. French Musette | **holdout** | *"Sur mon Accordéon"* — René Grolier / Stars Musette | 3:21 | https://www.youtube.com/watch?v=7lU7C4T3Gzs | `reed_tuning=wet_musette` 3/4 waltz | — | — |
-| `[ ]` | 6. Brazilian Forró | **dev** | *"Forrozão Suá Sem Dó"* — Luizinho do Acordeon | 8:42 | https://www.youtube.com/watch?v=Af3AEDeo0WU | Syncopated *sanfona* solo | — | — |
-| `[ ]` | 6. Brazilian Forró | **holdout** | *"Volta Comigo bb"* — Pedrão Sanfoneiro | 2:51 | https://www.youtube.com/watch?v=l8c00Sxt448 | Syncopated *sanfona* solo | — | — |
-| `[ ]` | 7. Russian / Ukrainian Bayan | **dev** | *"Утушка луговая"* — Сергей Косолобов | 3:30 | https://www.youtube.com/watch?v=NBky4SjWjko | Solo chromatic bayan | — | — |
-| `[ ]` | 7. Russian / Ukrainian Bayan | **holdout** | *Tatyana Hrytsay playing the bayan* — Stage Music Center | 0:33 | https://www.youtube.com/watch?v=goUKEBaYXeY | Solo chromatic bayan | — | — |
-| `[ ]` | 8. Klezmer / Romanian | **dev** | *"Bb Klezmer on the Accordion"* — Evan Perry-Giblin | 1:00 | https://www.youtube.com/watch?v=F1I1miI2qwY | Solo klezmer accordion (*freygish*) | — | — |
-| `[ ]` | 8. Klezmer / Romanian | **holdout** | *"Banat Inspiration"* — Radu Zaplitnii | 6:08 | https://www.youtube.com/watch?v=h49n0jQDmPA | Romanian/Moldovan accordion runs | — | — |
-| `[ ]` | 9. Nordic / Diatonic | **dev** | *"Grinds Hans Jässpödspolska"* — Dan Rosen | 2:25 | https://www.youtube.com/watch?v=dPWnHd_G5YA | Asymmetric Nordic *polska* | — | — |
-| `[ ]` | 9. Nordic / Diatonic | **holdout** | *"My Lord Cutts' Delight"* — Anahata | 3:10 | https://www.youtube.com/watch?v=ko6pY_5VD78 | Diatonic melodeon push-pull | — | — |
+| `[x]` | 1. Norteño / Tejano | **dev** | *"Huapango el cansado"* — Luis Octavio De la Rocha Solís | 1:53 | https://www.youtube.com/watch?v=aDy1-n0pGUs | Solo diatonic 6/8 *huapango*, parallel thirds (`dyads_thirds`) | `0.43` | [norteno_huapango.patch.json](norteno_huapango.patch.json) (32) |
+| `[ ]` | 1. Norteño / Tejano | **holdout** | *"El dificultoso" (Polka)* — Oscar Castillo | 1:19 | https://www.youtube.com/watch?v=LWtIILs8smc | Approved solo diatonic polka | — | — |
+| `[ ]` | 2. French Musette | **dev** | *"Java valse musette"* — Miroslaw Marks Repo | 1:20 | https://www.youtube.com/watch?v=N24bWYbyPow | Approved solo `wet_musette` 3/4 waltz | — | — |
+| `[ ]` | 2. French Musette | **holdout** | *"Sur mon Accordéon"* — René Grolier | 3:21 | https://www.youtube.com/watch?v=7lU7C4T3Gzs | Solo intro only (band enters later) | — | — |
+| `[ ]` | 3. Klezmer / Romanian | **dev** | *"Bb Klezmer on the Accordion"* — Evan Perry-Giblin | 1:00 | https://www.youtube.com/watch?v=F1I1miI2qwY | Approved solo klezmer accordion (*freygish*) | — | — |
+| `[ ]` | 3. Klezmer / Romanian | **holdout** | *"Banat Inspiration"* — Radu Zaplitnii | 6:08 | https://www.youtube.com/watch?v=h49n0jQDmPA | Use solo opening *doina* (backing band enters later) | — | — |
+| `[ ]` | 4. Nordic / Diatonic | **dev** | *"Grinds Hans Jässpödspolska"* — Dan Rosen | 2:25 | https://www.youtube.com/watch?v=dPWnHd_G5YA | Approved solo asymmetric Nordic *polska* | — | — |
+| `[ ]` | 4. Nordic / Diatonic | **holdout** | *"My Lord Cutts' Delight"* — Anahata | 3:10 | https://www.youtube.com/watch?v=ko6pY_5VD78 | Approved solo diatonic melodeon | — | — |
+| `[ ]` | 5. Tango (Accordion) | **dev** | *"Libertango"* — Marco Lo Russo | 4:19 | https://www.youtube.com/watch?v=UeJ9zrJNvz4 | Low-res video, audio check needed | — | — |
+| `[ ]` | 5. Tango (Accordion) | **holdout** | *"Pondicherry Tango"* — Official Maestro | 3:13 | https://www.youtube.com/watch?v=xzZxbiSXmi0 | Live performance with slight hiss | — | — |
+| `[ ]` | 6. Tango (Bandoneón) | **dev** | *"Loro"* — Ramiro Boero | 3:40 | https://www.youtube.com/watch?v=CoOcVRwPjII | Approved solo bandoneón (needs holdout pair) | — | — |
+| `[ ]` | 7. Ukrainian / Russian Bayan | **dev** | *Tatyana Hrytsay playing the bayan* — Stage Music Center | 0:33 | https://www.youtube.com/watch?v=goUKEBaYXeY | Approved solo bayan, light ornamentation (needs holdout pair) | — | — |
 
 ---
 
-## Stage 2: Accompanied / Ensemble Accordion (2 Matched Pairs = 4 Tunes)
+## Stage 2: Accompanied / Ensemble Accordion (Vetted)
 
-| Status | Stratum | Split | Title & Performer | Dur | URL (Verified CC BY) | Key Acoustic Variable | Untouched F1 | Patch |
+| Status | Stratum | Split | Title & Performer | Dur | URL (Verified CC BY) | Notes | Untouched F1 | Patch |
 | :-: | :--- | :--- | :--- | :-: | :--- | :--- | :-: | :--- |
-| `[ ]` | 10. Cajun Ensemble | **dev** | *"Tit Galop pour Mamou"* — Pays d'en Haut | 4:14 | https://www.youtube.com/watch?v=AFUl28YWVV4 | `accompaniment=ensemble` (Cajun band) | — | — |
-| `[ ]` | 10. Cajun Ensemble | **holdout** | *"Bonsoir Moreau"* — Ramsey Park Rounders | 3:57 | https://www.youtube.com/watch?v=YRNvz_ZT6fg | `accompaniment=ensemble` (Cajun band) | — | — |
-| `[ ]` | 11. Tango / Klezmer Ensemble | **dev** | *"Quejas de bandoneón"* — Tango Masivo | 2:32 | https://www.youtube.com/watch?v=9eSrGOVTMog | Multi-instrument tango ensemble | — | — |
-| `[ ]` | 11. Tango / Klezmer Ensemble | **holdout** | *"Czaket Sher"* — Simcha Klezmer Trio | 1:25 | https://www.youtube.com/watch?v=P4e8nSMmYLw | Multi-instrument klezmer trio | — | — |
+| `[ ]` | 8. Balkan Odd Meter (7/8) | **dev** | *"Нешко Нешев - Ръченица"* (7/8) — Monp Ic | 3:25 | https://www.youtube.com/watch?v=oL23hVl0pus | Approved fast 7/8 Bulgarian *rachenitsa* w/ rhythm backing (needs holdout pair) | — | — |
+| `[ ]` | 9. Jazz Accordion | **dev** | *"Anthropology"* — João Barradas | 0:44 | https://www.youtube.com/watch?v=2q0iHd7Yxtk | Accompanied bebop solo; has sheet music in video! | — | — |
+| `[ ]` | 9. Jazz Accordion | **holdout** | *"French Cafe Jazz Solo"* — Soul of Sounds | 2:17 | https://www.youtube.com/watch?v=078YOlvxcnk | Maybe: loud punchy backing guitar | — | — |
+| `[ ]` | 10. Brazilian Forró | **dev** | *"Forrozão Suá Sem Dó"* — Luizinho do Acordeon | 8:42 | https://www.youtube.com/watch?v=Af3AEDeo0WU | Use solo instrumental breaks (loud vocals elsewhere) | — | — |
+| `[ ]` | 11. Russian Bayan (Accomp.) | **dev** | *"Утушка луговая"* — Сергей Косолобов | 3:30 | https://www.youtube.com/watch?v=NBky4SjWjko | Maybe: backing drumkit | — | — |
+| `[ ]` | 12. Klezmer / Cajun Ensemble | **dev** | *"Czaket Sher"* — Simcha Klezmer Trio | 1:25 | https://www.youtube.com/watch?v=P4e8nSMmYLw | Acceptable: solo accordion line around `0:29` | — | — |
+| `[ ]` | 12. Klezmer / Cajun Ensemble | **holdout** | *"Bonsoir Moreau"* — Ramsey Park Rounders | 3:57 | https://www.youtube.com/watch?v=YRNvz_ZT6fg | Jam recording with 2 accordions | — | — |
