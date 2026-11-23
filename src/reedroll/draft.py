@@ -1116,7 +1116,9 @@ def quantize_to_draft(
 ) -> ScoreDraft:
     """Quantize continuous NoteEvents onto a canonical fixed-grid ScoreDraft."""
     p = params if params is not None else resolve_params(profile)
-    beat_dur = 60.0 / bpm
+    # bpm is always quarter-notes per minute (matching MusicXML <sound tempo>);
+    # unit_beat_dur is the duration of one time-signature beat (e.g. eighth in 6/8).
+    beat_dur = (60.0 / bpm) * (4.0 / beat_type)
 
     # Separate very short leading notes into grace decorations (unless middle of A-B-A mordent)
     grace_for: Dict[int, List[int]] = {}
