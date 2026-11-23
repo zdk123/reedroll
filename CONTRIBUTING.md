@@ -1,24 +1,22 @@
 # Contributing to `reedroll`
 
-Contributions are welcome! Please keep the library zero-dependency (Python standard library only, with optional `ffmpeg` CLI integration).
+Keep runtime dependencies at zero: Python standard library only, with optional `ffmpeg` calls via `subprocess`.
 
-## Commit Rules
+## Commit rules
 
-- **Format**: Use a short, prefixed title (e.g., `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:`).
-- **Title only**: No commit message body and no signature or trailing lines (no `Signed-off-by`, `Co-Authored-By`, etc.).
-- **Scope**: Keep commits small and logically connected.
+- Use a short, prefixed single-line title (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:`).
+- No commit body, and no signatures or trailing lines (no `Signed-off-by`, `Co-Authored-By`, etc.).
+- Keep commits small and focused on one logical change.
 
 Examples:
 - `fix: handle E# and B# enharmonic note names`
 - `test: add CLI integration tests for tune and roll`
 - `docs: add vintage vinyl walkthrough to README`
 
-## Running Tests
+## Running tests
 
-No third-party test runner is required:
+Run the test suite with `unittest` (or `pytest` if you have it):
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
-
-If you have `pytest` installed, `pytest` works as well.
