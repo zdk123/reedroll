@@ -143,6 +143,7 @@ def _n_xml(
     slur: str | None = None,
     staccato: bool = False,
     accidental: str | None = None,
+    slide: str | None = None,
 ) -> str:
     g = '<grace slash="yes"/>' if grace else ""
     alt = f"<alter>{alter}</alter>" if alter else ""
@@ -152,6 +153,8 @@ def _n_xml(
     nots: List[str] = []
     if slur:
         nots.append(f'<slur type="{slur}" number="1"/>')
+    if slide:
+        nots.append(f'<slide type="{slide}" number="1" line-type="solid"/>')
     if staccato:
         nots.append("<articulations><staccato/></articulations>")
     not_xml = f"<notations>{''.join(nots)}</notations>" if nots else ""
@@ -275,10 +278,13 @@ def verified_mountain_road_musicxml(bpm: float = 200.8) -> str:
         "<attributes><divisions>8</divisions><key><fifths>2</fifths></key>"
         "<time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"
         f'<direction placement="above"><sound tempo="{bpm:.1f}"/></direction>'
+        + _n_xml("F", 4, 0, "eighth", alter=0, grace=True, accidental="natural", slur="start")
+        + _n_xml("F", 4, 4, "eighth", alter=1, accidental="sharp", slur="stop")
+        + _n_xml("G", 4, 0, "eighth", alter=1, grace=True, accidental="sharp", slur="start", slide="start")
+        + _n_xml("A", 4, 4, "eighth", slur="stop", slide="stop")
         + _n_xml("F", 4, 4, "eighth", alter=1)
-        + _n_xml("A", 4, 4, "eighth")
-        + _n_xml("F", 4, 4, "eighth", alter=1)
-        + _n_xml("G", 4, 4, "eighth")
+        + _n_xml("F", 4, 0, "eighth", alter=1, grace=True, slur="start", slide="start")
+        + _n_xml("G", 4, 4, "eighth", slur="stop", slide="stop")
         + _n_xml("F", 4, 4, "eighth", alter=1)
         + _n_xml("G", 4, 4, "eighth")
         + _n_xml("E", 4, 4, "eighth")
@@ -321,32 +327,36 @@ def verified_rebetiko_musicxml(bpm: float = 127.6) -> str:
         "<attributes><divisions>8</divisions><key><fifths>0</fifths></key>"
         "<time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"
         f'<direction placement="above"><sound tempo="{bpm:.1f}"/></direction>'
-        + _n_xml("G", 5, 6, "eighth", alter=1, dots=1, accidental="sharp")
+        + _n_xml("G", 5, 6, "eighth", alter=1, dots=1, accidental="sharp", staccato=True)
         + _n_xml("A", 5, 2, "16th")
-        + _n_xml("B", 5, 4, "eighth")
-        + _n_xml("C", 6, 4, "eighth")
+        + _n_xml("B", 5, 4, "eighth", staccato=True)
+        + _n_xml("C", 6, 4, "eighth", staccato=True)
     )
     m2 = (
-        _n_xml("D", 6, 4, "eighth")
+        _n_xml("D", 6, 4, "eighth", staccato=True)
         + _n_xml("C", 6, 0, "eighth", grace=True, slur="start")
-        + _n_xml("D", 6, 4, "eighth", slur="stop")
-        + _n_xml("B", 5, 4, "eighth")
-        + _n_xml("A", 5, 4, "eighth")
+        + _n_xml("D", 6, 4, "eighth", slur="stop", staccato=True)
+        + _n_xml("B", 5, 4, "eighth", staccato=True)
+        + _n_xml("A", 5, 4, "eighth", staccato=True)
     )
     m3 = (
-        _n_xml("C", 6, 4, "eighth")
-        + _n_xml("C", 6, 4, "eighth")
-        + _n_xml("A", 5, 4, "eighth")
-        + _n_xml("G", 5, 4, "eighth", alter=1, accidental="sharp")
+        _n_xml("C", 6, 4, "eighth", staccato=True)
+        + _n_xml("B", 5, 0, "eighth", grace=True, slur="start")
+        + _n_xml("C", 6, 4, "eighth", slur="stop", staccato=True)
+        + _n_xml("A", 5, 4, "eighth", staccato=True)
+        + _n_xml("G", 5, 4, "eighth", alter=1, accidental="sharp", staccato=True)
     )
     m4 = (
         _n_xml("A", 5, 3, "16th", dots=1, slur="start")
         + _n_xml("G", 5, 1, "32nd", alter=1, accidental="sharp")
-        + _n_xml("A", 5, 4, "eighth", slur="stop")
-        + _n_xml("F", 5, 4, "eighth")
-        + _n_xml("E", 5, 4, "eighth")
+        + _n_xml("A", 5, 4, "eighth", slur="stop", staccato=True)
+        + _n_xml("F", 5, 4, "eighth", staccato=True)
+        + _n_xml("E", 5, 4, "eighth", staccato=True)
     )
-    m5 = _n_xml("D", 5, 8, "quarter") + _n_xml("D", 5, 8, "quarter")
+    m5 = (
+        _n_xml("D", 5, 8, "quarter", staccato=True)
+        + _n_xml("C", 5, 8, "quarter", alter=1, accidental="sharp", staccato=True)
+    )
     return _wrap_musicxml([m1, m2, m3, m4, m5], page_width=1260)
 
 
@@ -473,7 +483,7 @@ DEMOS: Dict[str, DemoSpec] = {
             OrnZone(6.11, 6.20, "O3: B4 cut", "MISSED", "top"),
             OrnZone(7.24, 7.39, "O4: E4", "NO E4", "bot"),
         ],
-        rr_subtitle="MuseScore 4 (Violin): reel cuts & passing notes resolved",
+        rr_subtitle="MuseScore 4 (Violin): Bar 1 slides, reel cuts & passing notes",
         bp_subtitle_suffix="notes | drops O1 G4, O2 E4, O3 B4 cut & O4 E4",
         verified_xml=verified_mountain_road_musicxml,
         tune_start_s=2.0,
@@ -499,7 +509,7 @@ DEMOS: Dict[str, DemoSpec] = {
         start_s=10.42,
         dur_s=4.70,
         bpm=127.6,
-        lo_note="D5",
+        lo_note="C5",
         hi_note="E6",
         key_fifths=0,
         beats=2,
@@ -508,10 +518,11 @@ DEMOS: Dict[str, DemoSpec] = {
         orn_zones=[
             OrnZone(10.76, 10.90, "O1: A5", "MISSED", "top"),
             OrnZone(11.57, 11.73, "O2: [C6]D6", "NO C6", "bot"),
-            OrnZone(13.41, 13.54, "O3: A5-G#5-A5", "NO G#5", "top"),
+            OrnZone(12.55, 12.68, "O3: [B5]C6", "NO B5", "top"),
+            OrnZone(13.41, 13.54, "O4: A5-G#5", "NO G#5", "bot"),
         ],
-        rr_subtitle="MuseScore 4: hijaz G#5 mordent, C6 snap & A5 pickup",
-        bp_subtitle_suffix="RH notes | drops O1 A5 (200 ms), O2 C6 & O3 G#5",
+        rr_subtitle="MuseScore 4: staccato breaks, [C6]D6, [B5]C6 & G#5 turn",
+        bp_subtitle_suffix="RH notes | drops O1 A5, O2-O3 grace snaps & O4 G#5",
         verified_xml=verified_rebetiko_musicxml,
         tune_start_s=6.0,
         tune_dur_s=20.0,
@@ -520,7 +531,7 @@ DEMOS: Dict[str, DemoSpec] = {
         min_energy=0.0025,
         rel_thresh=0.52,
         label_all_notes=False,
-        range_tag=" (RH D5–E6)",
+        range_tag=" (RH C5–E6)",
         page_width=1260,
         preview_frac=0.65,
         filter_bp_hi=True,

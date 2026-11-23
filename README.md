@@ -26,7 +26,7 @@ On the left, `reedroll` separates the `Eb5` cut in Bar 2 (`O1`), the 32nd-note p
 | **Swedish** | Solo accordion | [*"Dalapolska"*, Svenskt visarkiv (CC0)](https://commons.wikimedia.org/wiki/File:Dalapolska_-_SMV_-_SVA_BB_3559_08.wav) | 610 ms hole in `O1`, `A4–B4–A4` mordent, `B4–D5–B4` cut | [demo_dalapolska.mp4](docs/demo_dalapolska.mp4) |
 | **Serbian** | Solo harmonika | [*"Moravac"*, Stole1963 (CC BY)](https://www.youtube.com/watch?v=dy1fAzwGRrQ) | `E5–F5–E5` semitone *trilers* (310 ms gap + flat `E5`), `G5–F#5` snap | [demo_moravac.mp4](docs/demo_moravac.mp4) |
 | **Irish** | Solo fiddle | [*"The Mountain Road"*, Tim Cornell (CC BY)](https://www.youtube.com/watch?v=vFkFuFpyY4I) | `B4` reel cut on `F#4`, passing `G4` and `E4` eighths | [demo_mountain_road.mp4](docs/demo_mountain_road.mp4) |
-| **Greek** | Solo Rebetiko accordion | [*"Ap' tin poli enas mortis"*, Z. Vamvakousis (CC BY)](https://www.youtube.com/watch?v=FjVZQhFi7lM) | `A5` pickup (200 ms gap), `[C6]D6` snap, *hijaz* `A5–G#5–A5` turn | [demo_rebetiko.mp4](docs/demo_rebetiko.mp4) |
+| **Greek** | Solo Rebetiko accordion | [*"Ap' tin poli enas mortis"*, Z. Vamvakousis (CC BY)](https://www.youtube.com/watch?v=FjVZQhFi7lM) | `A5` pickup (200 ms gap), `[C6]D6` & `[B5]C6` snaps, *hijaz* `G#5` turn | [demo_rebetiko.mp4](docs/demo_rebetiko.mp4) |
 
 <details>
 <summary><strong>Swedish solo accordion: "Dalapolska" (CC0, 3/4 polska, -10c)</strong></summary>
@@ -51,7 +51,7 @@ On the left, `reedroll` separates the `Eb5` cut in Bar 2 (`O1`), the 32nd-note p
 
 ![reedroll vs. basic-pitch on CC BY Irish solo fiddle](docs/demo_mountain_road.gif)
 
-On unaccompanied solo fiddle, `reedroll` resolves the `B4` upper reel cut inside the Bar 2 `F#4` roll (`O3`) along with passing `G4` (`O1`) and `E4` (`O2`, `O4`) eighths, while `basic-pitch` drops those four notes and smears `A4` across Bar 3. [Watch `docs/demo_mountain_road.mp4`](docs/demo_mountain_road.mp4).
+On unaccompanied solo fiddle, `reedroll` resolves the Bar 1 grace slides, the `B4` upper reel cut inside the Bar 2 `F#4` roll (`O3`), and passing `G4` (`O1`) and `E4` (`O2`, `O4`) eighths, while `basic-pitch` drops those notes and smears `A4` across Bar 3. [Watch `docs/demo_mountain_road.mp4`](docs/demo_mountain_road.mp4).
 
 </details>
 
@@ -60,7 +60,7 @@ On unaccompanied solo fiddle, `reedroll` resolves the `B4` upper reel cut inside
 
 ![reedroll vs. basic-pitch on CC BY Greek Rebetiko solo accordion](docs/demo_rebetiko.gif)
 
-Across `D5–E6`, `reedroll` catches the `A5` pickup (`O1`), the `[C6]D6` grace snap (`O2`), and the *hijaz* `A5–G#5–A5` lower mordent (`O3`). `basic-pitch` leaves a 200 ms gap at `O1`, drops the `C6` snap, and flattens `O3` into repeated `A5`. [Watch `docs/demo_rebetiko.mp4`](docs/demo_rebetiko.mp4).
+Across `C5–E6`, `reedroll` catches the `A5` pickup (`O1`), the staccato repeated-note grace snaps `[C6]D6` (`O2`) and `[B5]C6` (`O3`), and the *hijaz* `A5–G#5–A5` lower mordent (`O4`). `basic-pitch` leaves a 200 ms gap at `O1`, drops both grace snaps, and flattens `O4` into repeated `A5`. [Watch `docs/demo_rebetiko.mp4`](docs/demo_rebetiko.mp4).
 
 </details>
 
