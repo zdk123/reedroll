@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "draft_version": "0.3.0",
+  "draft_sha256": "a3658db52530860088acfdf1b7b14c79dc4be4d3a4171aebb0be4a90ca4c45b1",
+  "meta": {
+    "tune": "irish_box",
+    "split": "dev",
+    "instrument": "diatonic_accordion",
+    "accompaniment": "lh_bass_chords",
+    "texture": "monophonic",
+    "tradition": "irish_reel",
+    "tempo_feel": "steady",
+    "audio_quality": "modern_clean",
+    "reed_tuning": "swing",
+    "source_url": "https://www.youtube.com/watch?v=njeGP4vTXNM"
+  },
+  "mutations": [
+    {
+      "op": "merge_tie",
+      "measure": 1,
+      "beat": 1.5,
+      "dur_beats": 0.5,
+      "reason": "spurious_split"
+    },
+    {
+      "op": "replace",
+      "measure": 1,
+      "beat": 2.0,
+      "dur_beats": 0.5,
+      "pitch": "A4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 1.5,
+      "dur_beats": 0.5,
+      "pitch": "F#4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 2.0,
+      "dur_beats": 1.0,
+      "pitch": "A4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 3.0,
+      "dur_beats": 0.5,
+      "pitch": "D4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 3.5,
+      "dur_beats": 0.5,
+      "pitch": "F#4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 4.0,
+      "dur_beats": 0.5,
+      "pitch": "A4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 3,
+      "beat": 4.5,
+      "dur_beats": 0.5,
+      "pitch": "B4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 1.5,
+      "dur_beats": 0.5,
+      "pitch": "G4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 2.5,
+      "dur_beats": 0.5,
+      "pitch": "F#4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 3.5,
+      "dur_beats": 0.5,
+      "pitch": "D5",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "replace",
+      "measure": 4,
+      "beat": 4.5,
+      "dur_beats": 0.5,
+      "pitch": "A4",
+      "reason": "wrong_pitch"
+    },
+    {
+      "op": "articulate",
+      "measure": 3,
+      "beat": 1.0,
+      "reason": "articulation",
+      "staccato": false
+    }
+  ]
+}
