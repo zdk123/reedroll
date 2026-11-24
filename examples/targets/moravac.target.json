@@ -1,0 +1,330 @@
+{
+  "draft_version": "0.3.0",
+  "audio_file": "moravac_ccby.mp3",
+  "start_s": 22.48,
+  "dur_s": 3.96,
+  "bpm": 121.2,
+  "time_sig": [
+    2,
+    4
+  ],
+  "key_fifths": 2,
+  "n_measures": 4,
+  "a4_hz": 438.7311,
+  "midi_lo": 71,
+  "midi_hi": 81,
+  "profile": "accordion",
+  "params": {
+    "win_ms": 20.0,
+    "hop_ms": 10.0,
+    "variable_q": true,
+    "switch_pen": 0.24,
+    "large_leap_pen": 0.045,
+    "onset_thresh_ratio": 0.27,
+    "sustain_thresh_ratio": 0.13,
+    "octave_ghost_ratio": 1.55,
+    "twelfth_ghost_ratio": 3.2,
+    "double_octave_ghost_ratio": 3.6,
+    "skyline_bias": 0.01,
+    "dip_split_ratio": 0.3,
+    "min_split_ms": 90.0,
+    "leap_blip_max_ms": 55.0,
+    "lh_bleed_max_ms": 65.0,
+    "lh_bleed_peak_ratio": 0.36,
+    "lh_bleed_margin_st": 3,
+    "staccato_gap_beats": 0.38,
+    "staccato_duty_thresh": 0.65,
+    "diatonic_bonus": 0.03,
+    "micro_ornaments": true,
+    "detect_slides": false,
+    "elastic_grid": true,
+    "elastic_stretch": 0.14,
+    "ornament_32nd_max_ms": 82.0
+  },
+  "bar_starts_s": [
+    0.065,
+    0.9164,
+    2.0252,
+    2.9558,
+    4.025
+  ],
+  "divisions": 8,
+  "slots": [
+    [
+      74,
+      true
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      79,
+      true
+    ],
+    [
+      79,
+      false
+    ],
+    [
+      79,
+      false
+    ],
+    [
+      79,
+      false
+    ],
+    [
+      78,
+      true
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      74,
+      true
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      78,
+      true
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      76,
+      true
+    ],
+    [
+      77,
+      true
+    ],
+    [
+      76,
+      true
+    ],
+    [
+      76,
+      false
+    ],
+    [
+      76,
+      true
+    ],
+    [
+      76,
+      false
+    ],
+    [
+      null,
+      false
+    ],
+    [
+      null,
+      false
+    ],
+    [
+      79,
+      true
+    ],
+    [
+      79,
+      false
+    ],
+    [
+      78,
+      true
+    ],
+    [
+      76,
+      true
+    ],
+    [
+      78,
+      true
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      74,
+      true
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      78,
+      true
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      78,
+      false
+    ],
+    [
+      76,
+      true
+    ],
+    [
+      77,
+      true
+    ],
+    [
+      76,
+      true
+    ],
+    [
+      76,
+      false
+    ],
+    [
+      76,
+      false
+    ],
+    [
+      76,
+      false
+    ],
+    [
+      74,
+      true
+    ],
+    [
+      74,
+      false
+    ],
+    [
+      76,
+      true
+    ],
+    [
+      76,
+      false
+    ],
+    [
+      76,
+      false
+    ],
+    [
+      76,
+      false
+    ],
+    [
+      null,
+      false
+    ],
+    [
+      null,
+      false
+    ],
+    [
+      null,
+      false
+    ],
+    [
+      null,
+      false
+    ]
+  ],
+  "decorations": {
+    "20": {
+      "graces": [
+        79
+      ],
+      "staccato": true
+    },
+    "28": {
+      "staccato": true
+    },
+    "44": {
+      "graces": [
+        79
+      ],
+      "staccato": true
+    },
+    "56": {
+      "staccato": true
+    }
+  }
+}

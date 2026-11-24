@@ -5,7 +5,16 @@ description: Repeatable workflow for generating an automated reedroll transcript
 
 # `reedroll-transcribe` Workflow
 
-Use this workflow whenever transcribing a solo or lightly accompanied folk phrase with `reedroll`. Never hand-edit raw MusicXML silently: always generate an automated `ScoreDraft` first, then express every correction as a typed, order-invariant `*.patch.json` file.
+Use this workflow whenever transcribing a solo or lightly accompanied folk phrase with `reedroll`. Never hand-edit raw MusicXML silently: always generate an automated `ScoreDraft` first, express every correction as a single flat, order-invariant `*.patch.json` file (never stack patch layers across `draft_version` upgrades), and keep the verified `*.target.json` as the immutable musical ground truth.
+
+## 0. Optional: Check a Reference Skeleton First
+
+For standard traditional tunes or published arrangements, check for an existing structural skeleton before guessing meter, key, or phrase boundaries:
+- **Irish / Scottish / British Isles:** The Session (`thesession.org`, ABC notation)
+- **Nordic:** FolkWiki (`folkwiki.se`, ABC notation)
+- **General / Jazz / Musette / Balkan:** Public scores on MuseScore (`musescore.com`), IMSLP, or local sheet-music scans
+
+Use reference skeletons **strictly** to confirm time signature, key signature, phrase downbeats, and lowest melody note (`--lo`). Never copy ornaments, key, or phrasing blindly from a generic score; players routinely transpose, vary phrases, or add region-specific ornaments, so always verify every note against the actual recording and `reedroll` pitch roll.
 
 ## 1. Check Tuning and Generate the Automated Draft
 
