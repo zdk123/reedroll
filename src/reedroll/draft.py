@@ -13,8 +13,6 @@ from .analysis import (
     _goertzel_mag,
     compute_pitch_roll,
     midi_to_hz,
-    midi_to_name,
-    name_to_midi,
 )
 
 DRAFT_VERSION = "0.3.0"

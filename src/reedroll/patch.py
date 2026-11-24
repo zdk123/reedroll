@@ -183,7 +183,6 @@ def validate_patch(
             events = mut.get("events")
             if not isinstance(events, list):
                 raise PatchValidationError(f"{desc}: 'events' must be a list")
-            m_base = (m - 1) * draft.slots_per_bar
             m_end = m * draft.slots_per_bar
             local_spans: List[Tuple[int, int]] = []
             for e_idx, ev in enumerate(events):

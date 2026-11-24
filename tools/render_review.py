@@ -6,7 +6,7 @@ Layout (1280x720):
   - 2-part audio: AUDIO 1/2 Original Recording -> AUDIO 2/2 Transcription (MuseScore 4)
 
 Run with uv (keeps reedroll itself zero-dependency):
-    PYTHONPATH=src uv run --no-project --offline --python 3.11 --with pillow \
+    PYTHONPATH=src uv run --with pillow \
         python3 tools/render_review.py --audio clip.mp3 --draft draft.json --out review.mp4
 """
 
@@ -18,7 +18,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import List, Tuple
+from typing import Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 

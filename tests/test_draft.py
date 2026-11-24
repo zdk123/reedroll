@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import math
 import unittest
 import xml.etree.ElementTree as ET

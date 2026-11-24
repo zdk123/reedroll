@@ -775,7 +775,7 @@ def render_demo(
                 beats=spec.beats,
                 beat_type=spec.beat_type,
                 n_measures=spec.n_measures,
-                a4_hz=a4,
+                a4_hz=a4_hz,
                 midi_lo=lo_midi,
                 midi_hi=hi_midi,
                 profile=spec.draft_profile,
