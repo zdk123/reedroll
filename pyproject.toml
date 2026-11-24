@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reedroll"
-version = "0.1.0"
-description = "Zero-dependency Goertzel piano-roll, tuning, and slow-clip toolkit for transcribing fast musical ornaments."
+version = "0.2.0"
+description = "Zero-dependency Goertzel piano-roll, tuning, slow-clip, and MusicXML draft/patch toolkit for fast folk ornaments."
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
@@ -19,6 +19,9 @@ keywords = [
   "transcription",
   "accordion",
   "bayan",
+  "folk",
+  "ornaments",
+  "musicxml",
   "goertzel",
   "pitch-detection",
   "piano-roll",
