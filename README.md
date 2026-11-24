@@ -1,4 +1,10 @@
-# `reedroll`
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/logo-light.svg">
+    <img alt="reedroll" src="docs/logo-light.svg" height="88">
+  </picture>
+</p>
 
 A zero-dependency Python library and CLI for transcribing fast folk ornaments. It prints semitone-spaced Goertzel piano rolls, estimates tuning offsets on detuned recordings, slices pitch-preserved slow clips, generates automated monophonic transcription drafts (`reedroll draft`), and tracks cleanup edits via order-invariant patch files (`reedroll patch`).
 

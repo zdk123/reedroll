@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="reedroll icon">
+  <rect width="300" height="300" rx="52" fill="#0F172A"/>
+  <circle cx="32.0" cy="88.0" r="12.0" fill="#F8FAFC"/>
+  <circle cx="62.0" cy="103.5" r="11.4" fill="#334155" stroke="#475569" stroke-width="1.2"/>
+  <circle cx="92.0" cy="119.0" r="12.0" fill="#FBBF24"/>
+  <circle cx="32.0" cy="134.5" r="11.4" fill="#334155" stroke="#475569" stroke-width="1.2"/>
+  <circle cx="62.0" cy="150.0" r="12.0" fill="#FBBF24"/>
+  <circle cx="92.0" cy="165.5" r="12.0" fill="#F8FAFC"/>
+  <circle cx="32.0" cy="181.0" r="12.0" fill="#C2410C"/>
+  <circle cx="62.0" cy="196.5" r="12.0" fill="#F8FAFC"/>
+  <circle cx="92.0" cy="212.0" r="11.4" fill="#334155" stroke="#475569" stroke-width="1.2"/>
+  <rect x="118.0" y="139.2" width="46.0" height="21.5" rx="10.75" fill="#FBBF24"/>
+  <rect x="146.0" y="108.2" width="38.0" height="21.5" rx="10.75" fill="#FBBF24"/>
+  <rect x="178.0" y="139.2" width="44.0" height="21.5" rx="10.75" fill="#FBBF24"/>
+  <rect x="206.0" y="170.2" width="42.0" height="21.5" rx="10.75" fill="#C2410C"/>
+  <rect x="236.0" y="139.2" width="44.0" height="21.5" rx="10.75" fill="#FBBF24"/>
+</svg>
