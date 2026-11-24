@@ -5,7 +5,7 @@ description: Repeatable workflow for generating an automated reedroll transcript
 
 # `reedroll-transcribe` Workflow
 
-Use this workflow whenever transcribing a solo or lightly accompanied folk phrase with `reedroll`. Never hand-edit raw MusicXML silently: always generate an automated `ScoreDraft` first, express every correction as a single flat, order-invariant `*.patch.json` file (never stack patch layers across `draft_version` upgrades), and keep the verified `*.target.json` as the immutable musical ground truth.
+Use this workflow whenever transcribing a solo or lightly accompanied folk phrase with `reedroll`. Never hand-edit raw MusicXML silently: always generate an automated `ScoreDraft` first, express every correction as a single flat, order-invariant `*.patch.json` file (never stack patch layers across `draft_version` upgrades), and keep the verified patched score JSON alongside it if you plan to re-diff later.
 
 ## 0. Optional: Check a Reference Skeleton First
 
@@ -33,7 +33,7 @@ If `--bpm` is omitted, `reedroll draft` estimates tempo from inter-onset interva
 To visually and aurally audit any draft or patched score side-by-side against the pitch roll and original audio:
 
 ```bash
-PYTHONPATH=src uv run --no-project --offline --python 3.11 --with pillow \
+PYTHONPATH=src uv run --with pillow \
   python3 tools/render_review.py --audio recording.mp3 --draft work/draft.json --out work/review.mp4
 ```
 
@@ -56,12 +56,12 @@ reedroll roll recording.mp3 --start 13.00 --dur 0.50 --lo Bb4 --hi C6 \
 
 ## 3. Author a Minimal, Order-Invariant `*.patch.json`
 
-Record structured song metadata in `meta` so downstream `reedroll stats --by <field>` and parameter calibration can separate acoustic regimes:
+Record structured song metadata in `meta` so downstream `reedroll stats --by <field>` can separate acoustic regimes:
 
 ```json
 {
   "schema_version": 1,
-  "draft_version": "0.2.0",
+  "draft_version": "0.3.0",
   "draft_sha256": "<sha256 printed by reedroll draft>",
   "meta": {
     "tune": "tatar_biyu",

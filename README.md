@@ -134,7 +134,7 @@ reedroll diff work/draft.json work/verified.json
 reedroll stats examples/patches/*.patch.json --by accompaniment
 ```
 
-For the full agent/human verification workflow (including acoustic diagnostic recipes), see [`skills/reedroll-transcribe/SKILL.md`](skills/reedroll-transcribe/SKILL.md). To benchmark or LOOCV-calibrate DSP parameters on a small set of patched tunes, see [`tools/calibrate_draft.py`](tools/calibrate_draft.py).
+For the full agent/human verification workflow (including acoustic diagnostic recipes), see [`skills/reedroll-transcribe/SKILL.md`](skills/reedroll-transcribe/SKILL.md). To render a side-by-side pitch-roll and MuseScore 4 visual/audio review clip for any draft or patched score, use [`tools/render_review.py`](tools/render_review.py).
 
 ### 2. Inspecting a fast ornament
 
