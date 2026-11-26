@@ -2,11 +2,14 @@
 
 ## 0.2.0
 
-- Added `reedroll draft` (`src/reedroll/draft.py`): pure-Python monophonic note extractor and MusicXML 4.0 drafter with variable-Q Goertzel scoring, 2nd/3rd/4th-harmonic ghost suppression, hysteresis silence gating, targeted 5 ms micro-ornament and fiddle slide passes, global/elastic beat-grid alignment, onset-first staccato detection, and instrument profiles (`default`, `accordion`, `fiddle`, `lofi`).
-- Added `reedroll patch`, `reedroll diff`, and `reedroll stats` (`src/reedroll/patch.py`): order-invariant typed score mutations (`rewrite_measure`, `delete`, `replace`, `insert`, `mordent`, `merge_tie`, `grace`, `articulate`) with strict conflict checking and SHA-256 provenance.
-- Added repeatable transcription cleanup skill (`skills/reedroll-transcribe/SKILL.md`) and side-by-side visual/audio review renderer (`tools/render_review.py`).
-- Expanded CC0 / CC BY folk comparison demos (`examples/build_demo.py`) across Tatar bayan, Swedish accordion, Serbian harmonika, Irish fiddle, and Greek Rebetiko accordion, backed by reproducible `examples/patches/*.patch.json` files.
+- Added `reedroll draft` (`src/reedroll/draft.py`) for monophonic note extraction and MusicXML 4.0 export, with variable-Q Goertzel scoring, harmonic ghost suppression, elastic bar-grid alignment, micro-ornament and fiddle-slide passes, and instrument profiles (`default`, `accordion`, `fiddle`, `lofi`).
+- Added modal and directional scale priors (`--scale`, e.g. `minor_pentatonic`, `hijaz`, `dorian`, or `TONIC:SCALE`) with soft penalties on out-of-scale notes and downward moves into out-of-scale pitches (`--scale-penalty`, `--downward-penalty`).
+- Added onset-flux and stationary `3f+6f` chord-bleed suppression (`--suppress-bleed`, `--flux-weight`, `compute_onset_flux`) to keep sustained left-hand chords out of melody gaps.
+- Added ornament-span tagging (`OrnamentSpan`, `tag_ornament_span`, `auto_detect_ornament_spans`, patch op `tag_ornament`) and 2-staff Compact + Written-Out MusicXML export (`--two-staff`, `--auto-tag`, `reedroll export`).
+- Added `reedroll patch`, `reedroll diff`, and `reedroll stats` (`src/reedroll/patch.py`) for replayable score edits with conflict checking and SHA-256 verification.
+- Added the transcription workflow guide (`skills/reedroll-transcribe/SKILL.md`), a side-by-side MuseScore 4 review renderer (`tools/render_review.py`), and light/dark vector logos (`docs/logo-*.svg`).
+- Added CC0 and CC BY comparison demos (`examples/build_demo.py`) for Tatar bayan, Swedish accordion, Serbian harmonika, Irish fiddle, and Greek Rebetiko accordion, backed by `examples/patches/*.patch.json`.
 
 ## 0.1.0
 
-- Initial release: zero-dependency Goertzel pitch roll (`reedroll roll`), vintage tuning estimator (`reedroll tune`), and pitch-preserved slow-clip slicer (`reedroll clip`).
+- Initial release: Goertzel piano roll (`reedroll roll`), tuning offset estimator (`reedroll tune`), and pitch-preserved slow-clip slicer (`reedroll clip`).

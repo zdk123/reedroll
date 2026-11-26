@@ -6,15 +6,15 @@
   </picture>
 </p>
 
-A zero-dependency Python library and CLI for transcribing fast folk ornaments. It prints semitone-spaced Goertzel piano rolls, estimates tuning offsets on detuned recordings, slices pitch-preserved slow clips, generates automated monophonic transcription drafts (`reedroll draft`), and tracks cleanup edits via order-invariant patch files (`reedroll patch`).
+A zero-dependency Python library and CLI for transcribing fast folk ornaments. It prints semitone-spaced Goertzel piano rolls, detects tuning drift on old recordings, cuts pitch-preserved slow clips, and drafts MusicXML that you can clean up with replayable patch files.
 
 Built for accordion and bayan transcription, though it works well on concertina, harmonica, fiddle, mandolin, and other fast acoustic recordings.
 
 ## Demos: resolving fast ornaments vs. direct audio-to-MIDI
 
-Each comparison pairs a clean, openly licensed (`CC0` or `CC BY`) solo folk recording with `reedroll` (`--mode hps --auto-tune`), Spotify's `basic-pitch` (ONNX) on the exact same clip, and 3-part audio playback (original recording -> verified MuseScore 4 notation produced via `reedroll draft` + typed cleanup patch -> `basic-pitch` direct MIDI).
+Each comparison pairs an openly licensed (`CC0` or `CC BY`) solo folk recording with `reedroll` (`--mode hps --auto-tune`), Spotify's `basic-pitch` (ONNX) on the same clip, and 3-part audio playback (original recording -> verified MuseScore 4 notation from `reedroll draft` + cleanup patch -> `basic-pitch` direct MIDI).
 
-> **Honest workflow note:** Automated transcription on fast, ornamented folk music still needs a cleanup pass. The goal of `reedroll` is not one-click perfection; it is a more stable, expressive substrate for ornament transcription where every cleanup edit from the automated draft is recorded in a reproducible, order-invariant `*.patch.json` file (see [`examples/patches/`](examples/patches/) and [`skills/reedroll-transcribe/SKILL.md`](skills/reedroll-transcribe/SKILL.md)).
+> **Note on workflow:** Fast folk ornaments still need a cleanup pass by ear. `reedroll` gives you a first draft and lets you zoom into disputed notes at 5-15 ms resolution, while recording every edit from the draft in a small `*.patch.json` file (see [`examples/patches/`](examples/patches/) and [`skills/reedroll-transcribe/SKILL.md`](skills/reedroll-transcribe/SKILL.md)).
 
 ### Featured: Tatar solo bayan dance ("Әйдәгез биеп алыйк", CC BY)
 
@@ -116,31 +116,34 @@ PYTHONPATH=src python3 examples/demo_ornament.py
 
 ## Usage
 
-### 1. Automated draft and order-invariant cleanup patches
+### 1. Drafting a score and applying cleanup patches
 
-Generate an automated monophonic `ScoreDraft` JSON and MusicXML 4.0 file using instrument-aware DSP profiles (`accordion`, `fiddle`, `lofi`, `default`):
+Draft a monophonic score (JSON + MusicXML) with an instrument profile (`accordion`, `fiddle`, `lofi`, `default`). Pass `--scale` if the tune stays inside a mode like `minor_pentatonic`, `hijaz`, or `dorian`, and `--suppress-bleed` if left-hand chords ring through melody pauses:
 
 ```bash
-reedroll draft phrase.mp3 --start 11.02 --dur 2.80 --bpm 171.4 --time 2/4 --key Bb \
-  --measures 4 --lo B4 --hi C6 --profile accordion --auto-tune \
-  --out work/draft.json --musicxml work/draft.musicxml
+reedroll draft phrase.mp3 --start 11.02 --dur 2.80 --bpm 171.4 --time 2/4 --key Gm \
+  --scale minor_pentatonic --suppress-bleed --measures 4 --lo B4 --hi C6 \
+  --profile accordion --auto-tune --out work/draft.json --musicxml work/draft.musicxml
 ```
 
-Apply a typed, order-invariant cleanup patch and export verified MusicXML:
+Apply a cleanup patch file, or export a 2-staff score (compact ornament symbols on top, written-out 32nd notes underneath for playback):
 
 ```bash
 reedroll patch work/draft.json examples/patches/tatar_biyu.patch.json \
   --out work/verified.json --musicxml work/verified.musicxml --strict-hash
+
+# Export a bracketed 2-staff Compact + Written-Out score from verified.json
+reedroll export work/verified.json --two-staff --auto-tag --musicxml work/verified_2staff.musicxml
 ```
 
-Compare drafts or inspect recurring failure modes across a corpus of patches (grouped by `instrument`, `accompaniment`, `tradition`, or `tempo_feel`):
+Diff a draft against a finished score, or tally edit reasons across several patch files:
 
 ```bash
 reedroll diff work/draft.json work/verified.json
 reedroll stats examples/patches/*.patch.json --by accompaniment
 ```
 
-For the full agent/human verification workflow (including acoustic diagnostic recipes), see [`skills/reedroll-transcribe/SKILL.md`](skills/reedroll-transcribe/SKILL.md). To render a side-by-side pitch-roll and MuseScore 4 visual/audio review clip for any draft or patched score, use [`tools/render_review.py`](tools/render_review.py).
+See [`skills/reedroll-transcribe/SKILL.md`](skills/reedroll-transcribe/SKILL.md) for the step-by-step ear-checking workflow, and [`tools/render_review.py`](tools/render_review.py) to render a side-by-side pitch-roll and MuseScore 4 review video.
 
 ### 2. Inspecting a fast ornament
 
