@@ -49,6 +49,7 @@ classifiers = [
 Homepage = "https://github.com/zdk123/reedroll"
 Repository = "https://github.com/zdk123/reedroll"
 Issues = "https://github.com/zdk123/reedroll/issues"
+Changelog = "https://github.com/zdk123/reedroll/blob/main/CHANGELOG.md"
 
 [project.scripts]
 reedroll = "reedroll.cli:main"

@@ -129,7 +129,7 @@ reedroll draft phrase.mp3 --start 11.02 --dur 2.80 --bpm 171.4 --time 2/4 --key 
 Apply a cleanup patch file, or export a 2-staff score (compact ornament symbols on top, written-out 32nd notes underneath for playback):
 
 ```bash
-reedroll patch work/draft.json examples/patches/tatar_biyu.patch.json \
+reedroll patch work/draft.json work/phrase.patch.json \
   --out work/verified.json --musicxml work/verified.musicxml --strict-hash
 
 # Export a bracketed 2-staff Compact + Written-Out score from verified.json
