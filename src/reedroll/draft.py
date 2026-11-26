@@ -13,6 +13,7 @@ from .analysis import (
     _goertzel_mag,
     compute_pitch_roll,
     midi_to_hz,
+    name_to_midi,
 )
 
 DRAFT_VERSION = "0.3.0"
@@ -33,25 +34,118 @@ _KEY_TO_FIFTHS: Dict[str, int] = {
     "DM": -1, "GM": -2, "CM": -3, "FM": -4, "BBM": -5, "EBM": -6, "ABM": -7,
 }
 
+_NOTE_PC: Dict[str, int] = {
+    "C": 0, "B#": 0, "C#": 1, "DB": 1, "D": 2, "D#": 3, "EB": 3,
+    "E": 4, "FB": 4, "F": 5, "E#": 5, "F#": 6, "GB": 6, "G": 7,
+    "G#": 8, "AB": 8, "A": 9, "A#": 10, "BB": 10, "B": 11, "CB": 11,
+}
+
 _MAJOR_SCALE_OFFSETS = (0, 2, 4, 5, 7, 9, 11)
 
+SCALES: Dict[str, Tuple[int, ...]] = {
+    "major": (0, 2, 4, 5, 7, 9, 11),
+    "ionian": (0, 2, 4, 5, 7, 9, 11),
+    "minor": (0, 2, 3, 5, 7, 8, 10),
+    "natural_minor": (0, 2, 3, 5, 7, 8, 10),
+    "aeolian": (0, 2, 3, 5, 7, 8, 10),
+    "harmonic_minor": (0, 2, 3, 5, 7, 8, 11),
+    "melodic_minor": (0, 2, 3, 5, 7, 9, 11),
+    "minor_pentatonic": (0, 3, 5, 7, 10),
+    "major_pentatonic": (0, 2, 4, 7, 9),
+    "dorian": (0, 2, 3, 5, 7, 9, 10),
+    "mixolydian": (0, 2, 4, 5, 7, 9, 10),
+    "phrygian": (0, 1, 3, 5, 7, 8, 10),
+    "hijaz": (0, 1, 4, 5, 7, 8, 10),
+    "phrygian_dominant": (0, 1, 4, 5, 7, 8, 10),
+    "hijaz_kar": (0, 1, 4, 5, 7, 8, 11),
+    "lydian": (0, 2, 4, 6, 7, 9, 11),
+    "chromatic": (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+}
 
-def parse_key_signature(key: str | int) -> int:
-    """Parse a key signature name (e.g. 'D', 'Bb', 'Am') or integer fifths (-7..7)."""
+ORNAMENT_KINDS: Tuple[str, ...] = (
+    "mordent",
+    "lower_mordent",
+    "trill",
+    "turn",
+    "grace_sweep",
+    "cadence",
+    "slide",
+    "other",
+)
+
+
+def parse_key_tonic(key: str | int) -> Tuple[int, int]:
+    """Parse a key signature into (key_fifths, tonic_pc) where tonic_pc is in 0..11.
+
+    For example: 'Bm' -> (2, 11), 'D' -> (2, 2), 'Gm' -> (-2, 7), 'Bb' -> (-2, 10).
+    """
     if isinstance(key, int):
         if -7 <= key <= 7:
-            return key
+            return key, (key * 7) % 12
         raise ValueError(f"Key fifths out of range: {key}")
     tok = key.strip()
     if tok and (tok.isdigit() or (tok[0] in "+-" and tok[1:].isdigit())):
         val = int(tok)
         if -7 <= val <= 7:
-            return val
+            return val, (val * 7) % 12
         raise ValueError(f"Key fifths out of range: {val}")
     norm = tok.upper().replace("MAJOR", "").replace("MAJ", "").replace("MINOR", "M").replace("MIN", "M").strip()
     if norm in _KEY_TO_FIFTHS:
-        return _KEY_TO_FIFTHS[norm]
+        fifths = _KEY_TO_FIFTHS[norm]
+        root = norm[:-1] if norm.endswith("M") else norm
+        return fifths, _NOTE_PC[root]
     raise ValueError(f"Unknown key signature '{key}' (expected e.g. 'C', 'D', 'Bb', 'Am', or -7..7)")
+
+
+def parse_key_signature(key: str | int) -> int:
+    """Parse a key signature name (e.g. 'D', 'Bb', 'Am') or integer fifths (-7..7)."""
+    fifths, _ = parse_key_tonic(key)
+    return fifths
+
+
+def parse_scale_spec(
+    scale: str,
+    *,
+    key_fifths: int = 0,
+    tonic_pc: Optional[int] = None,
+) -> Tuple[str, int, Set[int]]:
+    """Parse a scale name or 'TONIC:SCALE' spec (e.g. 'minor_pentatonic', 'B:minor_pentatonic', 'A:hijaz').
+
+    Returns (canonical_scale_name, resolved_tonic_pc, pitch_class_set).
+    """
+    raw = scale.strip()
+    if not raw:
+        raise ValueError("Scale specification cannot be empty")
+    resolved_tonic = tonic_pc
+    scale_part = raw
+    if ":" in raw:
+        tonic_str, scale_part = raw.split(":", 1)
+        t_norm = tonic_str.strip().upper()
+        if t_norm.endswith("M") and t_norm[:-1] in _NOTE_PC:
+            t_norm = t_norm[:-1]
+        if t_norm not in _NOTE_PC:
+            raise ValueError(f"Unknown scale tonic '{tonic_str}' in '{scale}'")
+        resolved_tonic = _NOTE_PC[t_norm]
+    scale_name = scale_part.strip().lower().replace("-", "_").replace(" ", "_")
+    if scale_name not in SCALES:
+        raise ValueError(f"Unknown scale '{scale_part}'. Choose from: {', '.join(sorted(SCALES))}")
+    if resolved_tonic is None:
+        resolved_tonic = (key_fifths * 7) % 12
+    else:
+        resolved_tonic = int(resolved_tonic) % 12
+    pcs = {(resolved_tonic + off) % 12 for off in SCALES[scale_name]}
+    return scale_name, resolved_tonic, pcs
+
+
+def scale_pitch_classes(
+    scale: str,
+    *,
+    key_fifths: int = 0,
+    tonic_pc: Optional[int] = None,
+) -> Set[int]:
+    """Return the set of pitch classes (0..11) for a named scale or 'TONIC:SCALE' spec."""
+    _, _, pcs = parse_scale_spec(scale, key_fifths=key_fifths, tonic_pc=tonic_pc)
+    return pcs
 
 
 def parse_time_signature(spec: str) -> Tuple[int, int]:
@@ -118,9 +212,24 @@ class DraftParams:
     elastic_grid: bool = True
     elastic_stretch: float = 0.14
     ornament_32nd_max_ms: float = 82.0
+    # Optional modal/directional priors & onset-flux chord-bleed suppression (omitted from to_dict when inactive)
+    scale: Optional[str] = None
+    scale_tonic: Optional[int] = None
+    out_of_scale_pen: Optional[float] = None
+    downward_out_of_scale_pen: Optional[float] = None
+    onset_flux_weight: float = 0.0
+    sixth_harmonic_ghost_ratio: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
+        d = asdict(self)
+        # Keep v0.3 dict/hash compatibility when optional v0.4 priors/filters are inactive
+        for opt_key in ("scale", "scale_tonic", "out_of_scale_pen", "downward_out_of_scale_pen"):
+            if d.get(opt_key) is None:
+                d.pop(opt_key, None)
+        for zero_key in ("onset_flux_weight", "sixth_harmonic_ghost_ratio"):
+            if not d.get(zero_key):
+                d.pop(zero_key, None)
+        return d
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "DraftParams":
@@ -187,6 +296,50 @@ class NoteEvent:
 
 
 @dataclass
+class OrnamentSpan:
+    """Tagged ornament span on a ScoreDraft grid (e.g. O1..On) for 2-staff compact/written-out export."""
+
+    id: str
+    start_slot: int
+    end_slot: int
+    kind: str = "mordent"
+    label: str = ""
+    base_midi: Optional[int] = None
+    graces: List[int] = field(default_factory=list)
+    note: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        d: Dict[str, Any] = {
+            "id": self.id,
+            "start_slot": int(self.start_slot),
+            "end_slot": int(self.end_slot),
+            "kind": self.kind,
+        }
+        if self.label and self.label != self.id:
+            d["label"] = self.label
+        if self.base_midi is not None:
+            d["base_midi"] = int(self.base_midi)
+        if self.graces:
+            d["graces"] = [int(g) for g in self.graces]
+        if self.note:
+            d["note"] = self.note
+        return d
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "OrnamentSpan":
+        return cls(
+            id=str(data["id"]),
+            start_slot=int(data["start_slot"]),
+            end_slot=int(data["end_slot"]),
+            kind=str(data.get("kind", "mordent")),
+            label=str(data.get("label", "")),
+            base_midi=None if data.get("base_midi") is None else int(data["base_midi"]),
+            graces=[int(g) for g in data.get("graces", [])],
+            note=str(data.get("note", "")),
+        )
+
+
+@dataclass
 class ScoreDraft:
     """Canonical fixed-grid symbolic transcription draft (32nd-note slots by default)."""
 
@@ -207,6 +360,7 @@ class ScoreDraft:
     divisions: int
     slots: List[Tuple[Optional[int], bool]]
     decorations: Dict[int, Dict[str, Any]] = field(default_factory=dict)
+    ornaments: List[OrnamentSpan] = field(default_factory=list)
 
     @property
     def slots_per_beat(self) -> int:
@@ -246,6 +400,7 @@ class ScoreDraft:
                 }
                 for k, v in self.decorations.items()
             },
+            ornaments=[OrnamentSpan.from_dict(o.to_dict()) for o in self.ornaments],
         )
 
     def to_dict(self) -> Dict[str, Any]:
@@ -254,7 +409,7 @@ class ScoreDraft:
             d = {dk: dv for dk, dv in self.decorations[k].items() if dv not in (None, False, [])}
             if d:
                 clean_decs[str(k)] = d
-        return {
+        payload: Dict[str, Any] = {
             "draft_version": self.draft_version,
             "audio_file": self.audio_file,
             "start_s": round(self.start_s, 6),
@@ -273,12 +428,18 @@ class ScoreDraft:
             "slots": [[m, bool(o)] for m, o in self.slots],
             "decorations": clean_decs,
         }
+        if self.ornaments:
+            payload["ornaments"] = [
+                o.to_dict() for o in sorted(self.ornaments, key=lambda x: (x.start_slot, x.end_slot, x.id))
+            ]
+        return payload
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "ScoreDraft":
         ts = data["time_sig"]
         slots = [(None if s[0] is None else int(s[0]), bool(s[1])) for s in data["slots"]]
         decs = {int(k): dict(v) for k, v in data.get("decorations", {}).items()}
+        orns = [OrnamentSpan.from_dict(o) for o in data.get("ornaments", [])]
         return cls(
             draft_version=str(data.get("draft_version", DRAFT_VERSION)),
             audio_file=str(data.get("audio_file", "")),
@@ -297,6 +458,7 @@ class ScoreDraft:
             divisions=int(data.get("divisions", 8)),
             slots=slots,
             decorations=decs,
+            ornaments=orns,
         )
 
     def sha256(self) -> str:
@@ -440,6 +602,40 @@ def _eval_local_hps_grid(
     return times, rows
 
 
+def compute_onset_flux(
+    scores: Sequence[Sequence[float]],
+    lookback: int = 2,
+) -> List[List[float]]:
+    """Compute normalized positive frame-to-frame onset flux in [0, 1] per (frame, pitch).
+
+    Fresh note/ornament attacks score near 1.0; steady sustained LH drones or stationary
+    chord overtones score near 0.0.
+    """
+    n_frames = len(scores)
+    if n_frames == 0:
+        return []
+    n_notes = len(scores[0])
+    lb = max(1, int(lookback))
+    flux: List[List[float]] = []
+    for fi in range(n_frames):
+        cur = scores[fi]
+        if fi == 0:
+            flux.append([1.0] * n_notes)
+            continue
+        row: List[float] = []
+        lo_k = max(0, fi - lb)
+        for ni in range(n_notes):
+            v = cur[ni]
+            if v <= 1e-9:
+                row.append(0.0)
+                continue
+            prev_base = min(scores[k][ni] for k in range(lo_k, fi))
+            pos = max(0.0, v - prev_base)
+            row.append(min(1.0, pos / (v + 1e-9)))
+        flux.append(row)
+    return flux
+
+
 def _scan_micro_ornaments(
     events: List[NoteEvent],
     mono: Sequence[float],
@@ -448,6 +644,8 @@ def _scan_micro_ornaments(
     midi_hi: int,
     a4_hz: float,
     onset_thresh: float,
+    *,
+    strict_scale_pcs: Optional[Set[int]] = None,
 ) -> List[NoteEvent]:
     """Targeted 5 ms scan for 12-45 ms grace snaps and intra-note cuts/mordents."""
     if not events:
@@ -489,7 +687,9 @@ def _scan_micro_ornaments(
                                 run_peaks.append(best_vals[k])
                                 k -= 1
                             run_len = len(run_peaks)
-                            if 2 <= run_len <= 8 and max(run_peaks) >= max(onset_thresh, 0.45 * ev.peak):
+                            out_of_scale = strict_scale_pcs is not None and (g_midi % 12) not in strict_scale_pcs
+                            peak_mult = 0.65 if out_of_scale else 0.45
+                            if 2 <= run_len <= 8 and max(run_peaks) >= max(onset_thresh, peak_mult * ev.peak):
                                 ev.grace_prefix.append(g_midi)
 
         # 2. Intra-note upper/lower cut or mordent scan inside sustained notes (>= 140 ms).
@@ -515,14 +715,17 @@ def _scan_micro_ornaments(
                         while j < len(ts) - 1 and best_cols[j] == best_cols[k]:
                             j += 1
                         run_len = j - k
+                        cand_m = cand_notes[best_cols[k]]
+                        out_of_scale = strict_scale_pcs is not None and (cand_m % 12) not in strict_scale_pcs
+                        contrast_req = 1.75 if out_of_scale else 1.45
                         if (
                             4 <= run_len <= 9
                             and best_cols[k - 1] == target_col
                             and best_cols[j] == target_col
                             and max(rows[x][best_cols[k]] for x in range(k, j))
-                            > 1.45 * min(rows[x][target_col] for x in range(k, j))
+                            > contrast_req * min(rows[x][target_col] for x in range(k, j))
                         ):
-                            excursion = (k, j, cand_notes[best_cols[k]])
+                            excursion = (k, j, cand_m)
                             break
                         k = j
                     else:
@@ -707,7 +910,7 @@ def extract_notes(
     if not times_hps:
         return []
 
-    fund_lo = max(36, midi_lo - 24)
+    fund_lo = max(24, midi_lo - 31) if p.sixth_harmonic_ghost_ratio > 0.0 else max(36, midi_lo - 24)
     fund_notes = list(range(fund_lo, midi_hi + 1))
     _, e_fund = _compute_adaptive_roll(
         mono, sr, start_s, fund_notes, p.hop_ms, "fundamental", a4_hz, p.win_ms, p.variable_q,
@@ -716,9 +919,28 @@ def extract_notes(
     n_frames = min(len(times_hps), len(e_fund))
     n_notes = len(target_notes)
     offset = midi_lo - fund_lo
-    scale_pcs = diatonic_pitch_classes(key_fifths) if key_fifths is not None else set()
 
-    # Per-frame score matrix with 2nd (-12), 3rd (-19), and 4th (-24) harmonic ghost attenuation
+    explicit_scale = p.scale is not None
+    if explicit_scale:
+        assert p.scale is not None
+        _, _, scale_pcs = parse_scale_spec(
+            p.scale, key_fifths=(key_fifths if key_fifths is not None else 0), tonic_pc=p.scale_tonic
+        )
+    else:
+        scale_pcs = diatonic_pitch_classes(key_fifths) if key_fifths is not None else set()
+
+    out_of_scale_pen = (
+        float(p.out_of_scale_pen)
+        if p.out_of_scale_pen is not None
+        else (0.10 if explicit_scale else 0.0)
+    )
+    downward_pen = (
+        float(p.downward_out_of_scale_pen)
+        if p.downward_out_of_scale_pen is not None
+        else (0.12 if explicit_scale else 0.0)
+    )
+
+    # Per-frame score matrix with 2nd (-12), 3rd (-19), 4th (-24), and optional 6th (-31) harmonic ghost attenuation
     scores: List[List[float]] = []
     frame_peaks: List[float] = []
     for fi in range(n_frames):
@@ -753,9 +975,37 @@ def extract_notes(
                     excess24 = f_sub24 / max(p.double_octave_ghost_ratio * f_val, 1e-6)
                     val *= 0.35 / (excess24 ** 1.5)
 
+            # 6th-harmonic (two octaves + fifth below, Stradella 3f+6f chord bleed)
+            if p.sixth_harmonic_ghost_ratio > 0.0 and f_idx >= 31:
+                f_sub31 = f_row[f_idx - 31]
+                if f_sub31 > p.sixth_harmonic_ghost_ratio * f_val + 1e-6:
+                    excess31 = f_sub31 / max(p.sixth_harmonic_ghost_ratio * f_val, 1e-6)
+                    val *= 0.35 / (excess31 ** 1.5)
+
             s_row.append(val)
         scores.append(s_row)
         frame_peaks.append(max(s_row) if s_row else 0.0)
+
+    # Optional positive onset-flux & stationary 3f+6f Stradella chord-bleed dampener
+    use_flux = p.onset_flux_weight > 0.0 or p.sixth_harmonic_ghost_ratio > 0.0
+    flux_ratios: Optional[List[List[float]]] = compute_onset_flux(scores, lookback=2) if use_flux else None
+    if flux_ratios is not None and p.sixth_harmonic_ghost_ratio > 0.0:
+        # When an LH Stradella root at -19 st (3f+6f) or -31 st (6f) is loud AND the upper bin
+        # has near-zero positive onset flux (steady drone rather than a new attack), attenuate it.
+        for fi in range(1, n_frames):
+            f_row = e_fund[fi]
+            for ni in range(n_notes):
+                fr = flux_ratios[fi][ni]
+                if fr >= 0.30:
+                    continue
+                f_idx = ni + offset
+                f_val = f_row[f_idx]
+                sub19 = f_row[f_idx - 19] if f_idx >= 19 else 0.0
+                sub31 = f_row[f_idx - 31] if f_idx >= 31 else 0.0
+                if sub19 > 1.50 * f_val + 1e-6 or sub31 > 2.0 * f_val + 1e-6:
+                    stationarity = (0.30 - fr) / 0.30
+                    scores[fi][ni] *= max(0.12, 1.0 - 0.88 * stationarity)
+            frame_peaks[fi] = max(scores[fi]) if scores[fi] else 0.0
 
     nz = sorted(pk for pk in frame_peaks if pk > 0.002)
     if not nz:
@@ -768,6 +1018,7 @@ def extract_notes(
     SIL = n_notes
     n_states = n_notes + 1
     hop_s = p.hop_ms / 1000.0
+    in_scale_flags = [(not scale_pcs) or ((m % 12) in scale_pcs) for m in target_notes]
     dp = [[-1e9] * n_states for _ in range(n_frames)]
     back = [[0] * n_states for _ in range(n_frames)]
 
@@ -783,10 +1034,13 @@ def extract_notes(
             if not active:
                 emit.append(0.0)
             else:
-                bonus = p.diatonic_bonus if (scale_pcs and (target_notes[ni] % 12) in scale_pcs) else 0.0
+                if scale_pcs:
+                    scale_adj = p.diatonic_bonus if in_scale_flags[ni] else -out_of_scale_pen
+                else:
+                    scale_adj = 0.0
                 # Mild upper-voice tie-breaker when a higher reed competes strongly (>= 0.72 of peak)
                 sky = (p.skyline_bias * ni) if (p.skyline_bias > 0.0 and norm[ni] >= 0.72) else 0.0
-                emit.append(gain * norm[ni] + bonus + sky)
+                emit.append(gain * norm[ni] + scale_adj + sky)
         # Silence emission competes strongly when frame energy is below onset_thresh
         if not active:
             emit.append(0.98)
@@ -804,39 +1058,37 @@ def extract_notes(
         best_prev_val = max(prev)
         best_prev_idx = prev.index(best_prev_val)
         new_note_extra = 0.55 if pk < onset_thresh else 0.0
+        flux_row = flux_ratios[fi] if (flux_ratios is not None and p.onset_flux_weight > 0.0) else None
 
         for st in range(n_states):
             best_v = prev[st]
             best_p = st
 
-            if best_prev_idx != st:
-                pen = p.switch_pen
-                if st != SIL:
-                    pen += new_note_extra
-                    if best_prev_idx != SIL:
-                        dist = abs(st - best_prev_idx)
-                        if dist > 5:
-                            pen += (dist - 5) * p.large_leap_pen
-                cand = best_prev_val - pen
-                if cand > best_v:
-                    best_v = cand
-                    best_p = best_prev_idx
+            if st == SIL:
+                if best_prev_idx != SIL:
+                    cand = best_prev_val - p.switch_pen
+                    if cand > best_v:
+                        best_v = cand
+                        best_p = best_prev_idx
+            else:
+                # Penalize switching onto a stationary low-flux bin (LH chord drone/overtone)
+                # while keeping zero penalty when sustaining an already-active melody note (ps == st).
+                flux_pen = (p.onset_flux_weight * (1.0 - flux_row[st])) if flux_row is not None else 0.0
+                is_oos = bool(scale_pcs) and not in_scale_flags[st]
 
-            if st != SIL:
-                # Check close pitch neighbors (+/- 1..7 semitones) for fast ornaments
-                lo_p = max(0, st - 7)
-                hi_p = min(n_notes - 1, st + 7)
-                for ps in range(lo_p, hi_p + 1):
+                for ps in range(n_notes):
                     if ps == st:
                         continue
                     dist = abs(st - ps)
                     extra_leap = ((dist - 5) * p.large_leap_pen) if dist > 5 else 0.0
-                    cand = prev[ps] - (p.switch_pen + new_note_extra + extra_leap)
+                    dir_pen = downward_pen if (is_oos and st < ps) else 0.0
+                    cand = prev[ps] - (p.switch_pen + new_note_extra + extra_leap + dir_pen + flux_pen)
                     if cand > best_v:
                         best_v = cand
                         best_p = ps
-                # Also explicitly check SIL -> st with hysteresis cost
-                cand_sil = prev[SIL] - (p.switch_pen + new_note_extra)
+
+                # Explicit SIL -> st transition with hysteresis + flux cost
+                cand_sil = prev[SIL] - (p.switch_pen + new_note_extra + flux_pen)
                 if cand_sil > best_v:
                     best_v = cand_sil
                     best_p = SIL
@@ -894,7 +1146,10 @@ def extract_notes(
         events = _detect_pitch_slides(events, mono, sr, a4_hz, onset_thresh)
 
     if p.micro_ornaments:
-        events = _scan_micro_ornaments(events, mono, sr, midi_lo, midi_hi, a4_hz, onset_thresh)
+        events = _scan_micro_ornaments(
+            events, mono, sr, midi_lo, midi_hi, a4_hz, onset_thresh,
+            strict_scale_pcs=scale_pcs if explicit_scale else None,
+        )
 
     return events
 
@@ -1313,8 +1568,162 @@ def draft_from_pcm(
 
 
 # ---------------------------------------------------------------------------
-# MusicXML 4.0 rendering
+# Ornament-span tagging & MusicXML 4.0 rendering (1-staff and 2-staff)
 # ---------------------------------------------------------------------------
+
+def _xml_escape(text: str) -> str:
+    return (
+        text.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+    )
+
+
+def tag_ornament_span(
+    draft: ScoreDraft,
+    *,
+    ornament_id: str,
+    measure: int,
+    beat: float,
+    dur_beats: float,
+    kind: str = "mordent",
+    label: str = "",
+    base_pitch: Optional[str | int] = None,
+    graces: Optional[Sequence[str | int]] = None,
+    note: str = "",
+) -> ScoreDraft:
+    """Attach a validated OrnamentSpan (e.g. O1..On) to a copy of ScoreDraft."""
+    if not ornament_id.strip():
+        raise ValueError("ornament_id must be a non-empty string")
+    if kind not in ORNAMENT_KINDS:
+        raise ValueError(f"Unknown ornament kind '{kind}' (valid: {', '.join(ORNAMENT_KINDS)})")
+    if not (1 <= measure <= draft.n_measures):
+        raise ValueError(f"Measure {measure} out of range (1..{draft.n_measures})")
+
+    spb = draft.slots_per_beat
+    raw_in_bar = (float(beat) - 1.0) * spb
+    slot_in_bar = int(round(raw_in_bar))
+    if abs(raw_in_bar - slot_in_bar) > 1e-4 or not (0 <= slot_in_bar < draft.slots_per_bar):
+        raise ValueError(f"Beat {beat} in measure {measure} does not align to 1/{spb}-beat grid")
+    raw_len = float(dur_beats) * spb
+    n_slots = int(round(raw_len))
+    if abs(raw_len - n_slots) > 1e-4 or n_slots < 1:
+        raise ValueError(f"dur_beats={dur_beats} does not align to 1/{spb}-beat grid")
+
+    g0 = (measure - 1) * draft.slots_per_bar + slot_in_bar
+    g1 = g0 + n_slots
+    if g1 > draft.total_slots:
+        raise ValueError(f"Ornament span [{g0}, {g1}) exceeds score length {draft.total_slots}")
+
+    for existing in draft.ornaments:
+        if max(existing.start_slot, g0) < min(existing.end_slot, g1):
+            raise ValueError(
+                f"Ornament '{ornament_id}' [{g0}, {g1}) overlaps existing ornament '{existing.id}' "
+                f"[{existing.start_slot}, {existing.end_slot})"
+            )
+
+    def _to_midi(val: str | int) -> int:
+        if isinstance(val, int) and not isinstance(val, bool):
+            return val
+        return name_to_midi(str(val))
+
+    resolved_base = _to_midi(base_pitch) if base_pitch is not None else None
+    if resolved_base is None:
+        resolved_base = next((draft.slots[s][0] for s in range(g0, g1) if draft.slots[s][0] is not None), None)
+    resolved_graces = [_to_midi(g) for g in (graces or [])]
+
+    out = draft.copy()
+    out.ornaments.append(
+        OrnamentSpan(
+            id=ornament_id.strip(),
+            start_slot=g0,
+            end_slot=g1,
+            kind=kind,
+            label=label.strip(),
+            base_midi=resolved_base,
+            graces=resolved_graces,
+            note=note.strip(),
+        )
+    )
+    out.ornaments.sort(key=lambda o: (o.start_slot, o.end_slot, o.id))
+    return out
+
+
+def auto_detect_ornament_spans(draft: ScoreDraft) -> List[OrnamentSpan]:
+    """Heuristically detect rapid mordents, trills, turns, and grace sweeps as O1..On spans."""
+    # Build contiguous note spans: (g0, g1, midi)
+    note_spans: List[Tuple[int, int, int]] = []
+    n = draft.total_slots
+    i = 0
+    while i < n:
+        m, _ = draft.slots[i]
+        if m is None:
+            i += 1
+            continue
+        j = i + 1
+        while j < n and draft.slots[j][0] == m and not draft.slots[j][1]:
+            j += 1
+        note_spans.append((i, j, m))
+        i = j
+
+    detected: List[OrnamentSpan] = []
+    idx = 0
+    oid = 1
+    while idx < len(note_spans):
+        g0, g1, m0 = note_spans[idx]
+        bar0 = g0 // draft.slots_per_bar
+
+        # 1. 5-note alternating double-mordent / short trill: A - B - A - B - A within one bar
+        if idx + 4 < len(note_spans):
+            s1, s2, s3, s4 = note_spans[idx + 1], note_spans[idx + 2], note_spans[idx + 3], note_spans[idx + 4]
+            if (
+                s1[0] == g1 and s2[0] == s1[1] and s3[0] == s2[1] and s4[0] == s3[1]
+                and (s4[1] - 1) // draft.slots_per_bar == bar0
+                and s2[2] == m0 and s4[2] == m0 and s1[2] == s3[2] and s1[2] != m0
+                and abs(s1[2] - m0) <= 3
+                and (g1 - g0) <= 2 and (s1[1] - s1[0]) <= 2 and (s2[1] - s2[0]) <= 2 and (s3[1] - s3[0]) <= 2
+            ):
+                detected.append(OrnamentSpan(
+                    id=f"O{oid}", start_slot=g0, end_slot=s4[1], kind="trill", base_midi=m0,
+                ))
+                oid += 1
+                idx += 5
+                continue
+
+        # 2. 3-note upper/lower mordent: A (<=2 slots) - B (<=2 slots) - A within one bar
+        if idx + 2 < len(note_spans):
+            s1, s2 = note_spans[idx + 1], note_spans[idx + 2]
+            if (
+                s1[0] == g1 and s2[0] == s1[1]
+                and (s2[1] - 1) // draft.slots_per_bar == bar0
+                and s2[2] == m0 and s1[2] != m0
+                and 1 <= abs(s1[2] - m0) <= 4
+                and (g1 - g0) <= 2 and (s1[1] - s1[0]) <= 2
+            ):
+                kind = "mordent" if s1[2] > m0 else "lower_mordent"
+                detected.append(OrnamentSpan(
+                    id=f"O{oid}", start_slot=g0, end_slot=s2[1], kind=kind, base_midi=m0,
+                ))
+                oid += 1
+                idx += 3
+                continue
+
+        # 3. Grace-decorated onset (grace sweep or slide)
+        dec = draft.decorations.get(g0, {})
+        graces = dec.get("graces", [])
+        if graces:
+            kind = "slide" if dec.get("slide") else "grace_sweep"
+            detected.append(OrnamentSpan(
+                id=f"O{oid}", start_slot=g0, end_slot=g1, kind=kind,
+                base_midi=m0, graces=[int(g) for g in graces],
+            ))
+            oid += 1
+
+        idx += 1
+
+    return detected
+
 
 _DUR_MAP: Dict[int, Tuple[str, int]] = {
     1: ("32nd", 0),
@@ -1329,6 +1738,13 @@ _DUR_MAP: Dict[int, Tuple[str, int]] = {
     32: ("whole", 0),
 }
 
+_COMPACT_GLYPHS: Dict[str, str] = {
+    "mordent": "<ornaments><inverted-mordent/></ornaments>",
+    "lower_mordent": "<ornaments><mordent/></ornaments>",
+    "trill": "<ornaments><trill-mark/></ornaments>",
+    "turn": "<ornaments><turn/></ornaments>",
+}
+
 
 def _split_span(span: int) -> List[int]:
     out: List[int] = []
@@ -1340,18 +1756,72 @@ def _split_span(span: int) -> List[int]:
     return out
 
 
-def draft_to_musicxml(
+def _render_part_measures(
     draft: ScoreDraft,
     *,
-    instrument_name: str = "Accordion",
-    midi_program: int = 22,
-    page_width: int = 1260,
-    scaling_mm: float = 8.2,
-) -> str:
-    """Render a ScoreDraft to clean MusicXML 4.0 (playable & renderable in MuseScore 4)."""
+    ornament_spans: Sequence[OrnamentSpan] = (),
+    compact: bool = False,
+    include_tempo: bool = True,
+    italic_labels: bool = False,
+) -> List[str]:
+    """Render all measures of a ScoreDraft as MusicXML measure contents.
+
+    When compact=True, collapsible OrnamentSpans (mordent, lower_mordent, trill, turn,
+    grace_sweep, slide) are rendered as structural notes with ornament glyphs + bold labels.
+    """
     beats, beat_type = draft.time_sig
     slots_per_bar = draft.slots_per_bar
     beat_group = draft.divisions  # split ties cleanly on quarter-note beats
+
+    # Build working slots/decorations for this staff + onset-indexed ornament labels/glyphs
+    work_slots = list(draft.slots)
+    work_decs: Dict[int, Dict[str, Any]] = {
+        k: {dk: (list(dv) if isinstance(dv, list) else dv) for dk, dv in v.items()}
+        for k, v in draft.decorations.items()
+    }
+    label_at: Dict[int, str] = {}
+    glyph_at: Dict[int, str] = {}
+
+    for orn in sorted(ornament_spans, key=lambda o: o.start_slot):
+        if not (0 <= orn.start_slot < orn.end_slot <= draft.total_slots):
+            continue
+        lbl = orn.label or orn.id
+        label_at[orn.start_slot] = lbl
+        if not compact:
+            continue
+
+        if orn.kind in _COMPACT_GLYPHS:
+            base_m = orn.base_midi
+            if base_m is None:
+                base_m = next(
+                    (draft.slots[s][0] for s in range(orn.start_slot, orn.end_slot) if draft.slots[s][0] is not None),
+                    None,
+                )
+            if base_m is not None:
+                work_slots[orn.start_slot] = (base_m, True)
+                for s in range(orn.start_slot + 1, orn.end_slot):
+                    work_slots[s] = (base_m, False)
+                    work_decs.pop(s, None)
+                if orn.graces:
+                    work_decs.setdefault(orn.start_slot, {})["graces"] = list(orn.graces)
+                glyph_at[orn.start_slot] = _COMPACT_GLYPHS[orn.kind]
+        elif orn.kind in ("grace_sweep", "slide"):
+            base_m = orn.base_midi
+            if base_m is None:
+                base_m = next(
+                    (draft.slots[s][0] for s in range(orn.start_slot, orn.end_slot) if draft.slots[s][0] is not None),
+                    None,
+                )
+            if base_m is not None:
+                work_slots[orn.start_slot] = (base_m, True)
+                for s in range(orn.start_slot + 1, orn.end_slot):
+                    work_slots[s] = (base_m, False)
+                    work_decs.pop(s, None)
+                dec = work_decs.setdefault(orn.start_slot, {})
+                if orn.graces:
+                    dec["graces"] = list(orn.graces)
+                if orn.kind == "slide":
+                    dec["slide"] = True
 
     measures: List[str] = []
     for m_idx in range(draft.n_measures):
@@ -1362,31 +1832,40 @@ def draft_to_musicxml(
                 f"<key><fifths>{draft.key_fifths}</fifths></key>"
                 f"<time><beats>{beats}</beats><beat-type>{beat_type}</beat-type></time>"
                 "<clef><sign>G</sign><line>2</line></clef></attributes>"
-                f'<direction placement="above"><sound tempo="{draft.bpm:.1f}"/></direction>'
             )
+            if include_tempo:
+                items.append(f'<direction placement="above"><sound tempo="{draft.bpm:.1f}"/></direction>')
 
         base = m_idx * slots_per_bar
         s_i = 0
         tie_open = False
         while s_i < slots_per_bar:
             gi = base + s_i
-            cur_m, _ = draft.slots[gi]
+            cur_m, _ = work_slots[gi]
             max_step = min(beat_group - (s_i % beat_group), slots_per_bar - s_i)
             span = 1
             while (
                 span < max_step
-                and draft.slots[gi + span][0] == cur_m
-                and not draft.slots[gi + span][1]
+                and work_slots[gi + span][0] == cur_m
+                and not work_slots[gi + span][1]
+                and (gi + span) not in label_at
             ):
                 span += 1
             continues = (
                 cur_m is not None
                 and (s_i + span) < slots_per_bar
-                and draft.slots[gi + span][0] == cur_m
-                and not draft.slots[gi + span][1]
+                and work_slots[gi + span][0] == cur_m
+                and not work_slots[gi + span][1]
             )
+            if gi in label_at:
+                style_attr = ' font-style="italic"' if italic_labels else ' font-weight="bold"'
+                items.append(
+                    f'<direction placement="above"><direction-type>'
+                    f'<words{style_attr}>{_xml_escape(label_at[gi])}</words>'
+                    f"</direction-type></direction>"
+                )
             chunks = _split_span(span)
-            dec = draft.decorations.get(gi, {})
+            dec = work_decs.get(gi, {})
             for c_idx, ch_d in enumerate(chunks):
                 ntype, dots = _DUR_MAP[ch_d]
                 dot_xml = "<dot/>" * dots
@@ -1437,6 +1916,8 @@ def draft_to_musicxml(
                             nots.append('<slur type="stop" number="1"/>')
                     if c_idx == 0 and dec.get("staccato"):
                         nots.append("<articulations><staccato/></articulations>")
+                    if c_idx == 0 and gi in glyph_at:
+                        nots.append(glyph_at[gi])
                     not_xml = f"<notations>{''.join(nots)}</notations>" if nots else ""
                     items.append(
                         f"<note><pitch><step>{step}</step>{alt}<octave>{octv}</octave></pitch>"
@@ -1445,21 +1926,102 @@ def draft_to_musicxml(
             tie_open = continues
             s_i += span
         measures.append("".join(items))
+    return measures
 
-    body = "".join(f'<measure number="{i + 1}">{m}</measure>' for i, m in enumerate(measures))
+
+def draft_to_musicxml(
+    draft: ScoreDraft,
+    *,
+    instrument_name: str = "Accordion",
+    midi_program: int = 22,
+    page_width: int = 1260,
+    scaling_mm: float = 8.2,
+    two_staff: bool = False,
+    auto_tag: bool = False,
+    mute_compact: bool = True,
+) -> str:
+    """Render a ScoreDraft to clean MusicXML 4.0 (1-staff or 2-staff Compact + Written-Out)."""
+    spans = list(draft.ornaments)
+    if auto_tag and not spans:
+        spans = auto_detect_ornament_spans(draft)
+
+    inst_esc = _xml_escape(instrument_name)
+
+    if not two_staff:
+        measures = _render_part_measures(draft, ornament_spans=spans, compact=False, include_tempo=True)
+        body = "".join(f'<measure number="{i + 1}">{m}</measure>' for i, m in enumerate(measures))
+        return (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<score-partwise version="4.0">\n'
+            "  <defaults>\n"
+            f"    <scaling><millimeters>{scaling_mm:.1f}</millimeters><tenths>40</tenths></scaling>\n"
+            f"    <page-layout><page-height>420</page-height><page-width>{page_width}</page-width>"
+            "<page-margins><left-margin>22</left-margin><right-margin>22</right-margin>"
+            "<top-margin>12</top-margin><bottom-margin>12</bottom-margin></page-margins></page-layout>\n"
+            "  </defaults>\n"
+            f'  <part-list><score-part id="P1"><part-name></part-name>'
+            f'<score-instrument id="P1-I1"><instrument-name>{inst_esc}</instrument-name></score-instrument>'
+            f'<midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>{midi_program}</midi-program></midi-instrument>'
+            f"</score-part></part-list>\n"
+            f'  <part id="P1">{body}</part>\n'
+            "</score-partwise>\n"
+        )
+
+    compact_measures = _render_part_measures(
+        draft, ornament_spans=spans, compact=True, include_tempo=True, italic_labels=False,
+    )
+    written_measures = _render_part_measures(
+        draft, ornament_spans=spans, compact=False, include_tempo=False, italic_labels=True,
+    )
+    compact_body = "".join(f'<measure number="{i + 1}">{m}</measure>' for i, m in enumerate(compact_measures))
+    written_body = "".join(f'<measure number="{i + 1}">{m}</measure>' for i, m in enumerate(written_measures))
+    compact_vol = "<volume>0</volume>" if mute_compact else "<volume>80</volume>"
+
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<score-partwise version="4.0">\n'
         "  <defaults>\n"
         f"    <scaling><millimeters>{scaling_mm:.1f}</millimeters><tenths>40</tenths></scaling>\n"
-        f"    <page-layout><page-height>420</page-height><page-width>{page_width}</page-width>"
+        f"    <page-layout><page-height>640</page-height><page-width>{page_width}</page-width>"
         "<page-margins><left-margin>22</left-margin><right-margin>22</right-margin>"
-        "<top-margin>12</top-margin><bottom-margin>12</bottom-margin></page-margins></page-layout>\n"
+        "<top-margin>16</top-margin><bottom-margin>16</bottom-margin></page-margins></page-layout>\n"
         "  </defaults>\n"
-        f'  <part-list><score-part id="P1"><part-name></part-name>'
-        f'<score-instrument id="P1-I1"><instrument-name>{instrument_name}</instrument-name></score-instrument>'
-        f'<midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>{midi_program}</midi-program></midi-instrument>'
-        f"</score-part></part-list>\n"
-        f'  <part id="P1">{body}</part>\n'
+        "  <part-list>\n"
+        '    <part-group type="start" number="1"><group-symbol>bracket</group-symbol><group-barline>yes</group-barline></part-group>\n'
+        '    <score-part id="P1"><part-name>Compact</part-name>'
+        f'<score-instrument id="P1-I1"><instrument-name>{inst_esc}</instrument-name></score-instrument>'
+        f'<midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>{midi_program}</midi-program>{compact_vol}</midi-instrument>'
+        "</score-part>\n"
+        '    <score-part id="P2"><part-name>Written-Out</part-name>'
+        f'<score-instrument id="P2-I1"><instrument-name>{inst_esc}</instrument-name></score-instrument>'
+        f'<midi-instrument id="P2-I1"><midi-channel>2</midi-channel><midi-program>{midi_program}</midi-program><volume>80</volume></midi-instrument>'
+        "</score-part>\n"
+        '    <part-group type="stop" number="1"/>\n'
+        "  </part-list>\n"
+        f'  <part id="P1">{compact_body}</part>\n'
+        f'  <part id="P2">{written_body}</part>\n'
         "</score-partwise>\n"
+    )
+
+
+def draft_to_two_staff_musicxml(
+    draft: ScoreDraft,
+    *,
+    instrument_name: str = "Accordion",
+    midi_program: int = 22,
+    page_width: int = 1260,
+    scaling_mm: float = 8.2,
+    auto_tag: bool = False,
+    mute_compact: bool = True,
+) -> str:
+    """Convenience helper emitting the 2-staff Compact Symbols + Written-Out MusicXML 4.0 layout."""
+    return draft_to_musicxml(
+        draft,
+        instrument_name=instrument_name,
+        midi_program=midi_program,
+        page_width=page_width,
+        scaling_mm=scaling_mm,
+        two_staff=True,
+        auto_tag=auto_tag,
+        mute_compact=mute_compact,
     )

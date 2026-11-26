@@ -8,13 +8,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from .analysis import name_to_midi
-from .draft import ScoreDraft, midi_to_spelled_name
+from .draft import ORNAMENT_KINDS, OrnamentSpan, ScoreDraft, midi_to_spelled_name
 
 PATCH_SCHEMA_VERSION = 1
 
 PHASE0_OPS = ("rewrite_measure",)
 PHASE1_OPS = ("delete", "replace", "insert", "mordent", "merge_tie")
-PHASE2_OPS = ("grace", "articulate")
+PHASE2_OPS = ("grace", "articulate", "tag_ornament")
 ALL_OPS = PHASE0_OPS + PHASE1_OPS + PHASE2_OPS
 
 CANONICAL_REASONS = (
@@ -159,6 +159,7 @@ def validate_patch(
     rewritten_measures: Set[int] = set()
     p1_spans: List[Tuple[int, int, str]] = []
     p2_keys: Set[Tuple[int, str]] = set()
+    tag_spans: List[Tuple[int, int, str]] = []
     all_op_measures: List[Tuple[int, str]] = []
 
     for idx, mut in enumerate(mutations):
@@ -254,6 +255,37 @@ def validate_patch(
                 warnings.append(w)
 
         elif op in PHASE2_OPS:
+            if op == "tag_ornament":
+                oid = mut.get("id")
+                if not isinstance(oid, str) or not oid.strip():
+                    raise PatchValidationError(f"{desc}: non-empty 'id' string is required (e.g. 'O1')")
+                g0 = _beat_to_global_slot(draft, mut.get("measure"), mut.get("beat"))
+                span = _dur_to_slots(draft, mut.get("dur_beats"))
+                g1 = g0 + span
+                if g1 > draft.total_slots:
+                    raise PatchValidationError(f"{desc}: span [{g0}, {g1}) exceeds score length {draft.total_slots}")
+                kind = mut.get("kind", "mordent")
+                if kind not in ORNAMENT_KINDS:
+                    raise PatchValidationError(f"{desc}: unknown ornament kind {kind!r} (valid: {', '.join(ORNAMENT_KINDS)})")
+                if mut.get("base_pitch") is not None:
+                    _parse_pitch(mut["base_pitch"])
+                if mut.get("graces") is not None:
+                    if not isinstance(mut["graces"], list):
+                        raise PatchValidationError(f"{desc}: 'graces' must be a list")
+                    for gp in mut["graces"]:
+                        _parse_pitch(gp)
+                for a0, a1, other_desc in tag_spans:
+                    if max(a0, g0) < min(a1, g1):
+                        raise PatchConflictError(
+                            f"{desc} ornament span [{g0}, {g1}) overlaps {other_desc} span [{a0}, {a1})"
+                        )
+                tag_spans.append((g0, g1, desc))
+                m0 = (g0 // draft.slots_per_bar) + 1
+                m1 = ((g1 - 1) // draft.slots_per_bar) + 1
+                for m in range(m0, m1 + 1):
+                    all_op_measures.append((m, desc))
+                continue
+
             g0 = _beat_to_global_slot(draft, mut.get("measure"), mut.get("beat"))
             m = (g0 // draft.slots_per_bar) + 1
             all_op_measures.append((m, desc))
@@ -415,6 +447,38 @@ def apply_patch(
     p2.sort(key=lambda item: (item[0], item[1]))
 
     for g0, op, mut in p2:
+        if op == "tag_ornament":
+            span = _dur_to_slots(out, mut["dur_beats"])
+            g1 = g0 + span
+            base_m = _parse_pitch(mut["base_pitch"]) if mut.get("base_pitch") is not None else None
+            if base_m is None:
+                base_m = next((out.slots[s][0] for s in range(g0, g1) if out.slots[s][0] is not None), None)
+            graces = [_parse_pitch(gp) for gp in mut.get("graces", [])]
+            new_orn = OrnamentSpan(
+                id=str(mut["id"]).strip(),
+                start_slot=g0,
+                end_slot=g1,
+                kind=str(mut.get("kind", "mordent")),
+                label=str(mut.get("label", "")).strip(),
+                base_midi=base_m,
+                graces=graces,
+                note=str(mut.get("note", "")).strip(),
+            )
+            # Replace any existing span with the same id; reject overlap with other existing spans
+            remaining: List[OrnamentSpan] = []
+            for ex in out.ornaments:
+                if ex.id == new_orn.id:
+                    continue
+                if max(ex.start_slot, g0) < min(ex.end_slot, g1):
+                    raise PatchConflictError(
+                        f"Ornament '{new_orn.id}' [{g0}, {g1}) overlaps existing ornament '{ex.id}' [{ex.start_slot}, {ex.end_slot})"
+                    )
+                remaining.append(ex)
+            remaining.append(new_orn)
+            remaining.sort(key=lambda o: (o.start_slot, o.end_slot, o.id))
+            out.ornaments = remaining
+            continue
+
         m, is_on = out.slots[g0]
         if m is None or not is_on:
             meas, beat = _slot_to_measure_beat(out, g0)
@@ -634,6 +698,31 @@ def diff_drafts(
             if cur_slide != tgt_slide:
                 op_a["slide"] = tgt_slide
             mutations.append(op_a)
+
+    # Preserve ornament span tags present on target that are missing/changed from draft
+    mid_orns = {o.id: o.to_dict() for o in mid_draft.ornaments}
+    for orn in sorted(target.ornaments, key=lambda o: (o.start_slot, o.end_slot, o.id)):
+        if mid_orns.get(orn.id) == orn.to_dict():
+            continue
+        meas, beat = _slot_to_measure_beat(draft, orn.start_slot)
+        op_t: Dict[str, Any] = {
+            "op": "tag_ornament",
+            "id": orn.id,
+            "measure": meas,
+            "beat": beat,
+            "dur_beats": round((orn.end_slot - orn.start_slot) / spb, 6),
+            "kind": orn.kind,
+            "reason": "other",
+        }
+        if orn.label and orn.label != orn.id:
+            op_t["label"] = orn.label
+        if orn.base_midi is not None:
+            op_t["base_pitch"] = midi_to_spelled_name(orn.base_midi, target.key_fifths)
+        if orn.graces:
+            op_t["graces"] = [midi_to_spelled_name(g, target.key_fifths) for g in orn.graces]
+        if orn.note:
+            op_t["note"] = orn.note
+        mutations.append(op_t)
 
     patch_doc: Dict[str, Any] = {
         "schema_version": PATCH_SCHEMA_VERSION,

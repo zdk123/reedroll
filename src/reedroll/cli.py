@@ -24,7 +24,8 @@ from .draft import (
     ScoreDraft,
     draft_from_pcm,
     draft_to_musicxml,
-    parse_key_signature,
+    parse_key_tonic,
+    parse_scale_spec,
     parse_time_signature,
     resolve_params,
 )
@@ -109,12 +110,25 @@ def cmd_draft(args) -> int:
     )
     a4 = _resolve_a4(args, mono, sr)
     beats, beat_type = parse_time_signature(args.time)
-    key_fifths = parse_key_signature(args.key)
-    overrides = {}
+    key_fifths, key_tonic = parse_key_tonic(args.key)
+    overrides: dict = {}
     if args.rigid_grid:
         overrides["elastic_grid"] = False
     if args.detect_slides:
         overrides["detect_slides"] = True
+    if args.scale:
+        scale_name, resolved_tonic, _ = parse_scale_spec(args.scale, key_fifths=key_fifths, tonic_pc=key_tonic)
+        overrides["scale"] = scale_name
+        overrides["scale_tonic"] = resolved_tonic
+    if args.scale_penalty is not None:
+        overrides["out_of_scale_pen"] = args.scale_penalty
+    if args.downward_penalty is not None:
+        overrides["downward_out_of_scale_pen"] = args.downward_penalty
+    if args.suppress_bleed:
+        overrides["onset_flux_weight"] = 0.18
+        overrides["sixth_harmonic_ghost_ratio"] = 3.2
+    if args.flux_weight is not None:
+        overrides["onset_flux_weight"] = args.flux_weight
     params = resolve_params(args.profile, overrides=overrides)
     bar_starts = _parse_floats_arg(args.bar_starts) if args.bar_starts else None
 
@@ -147,7 +161,11 @@ def cmd_draft(args) -> int:
         print(f"Wrote draft JSON: {out_p} (sha256={draft.sha256()[:12]})")
     if args.musicxml:
         xml = draft_to_musicxml(
-            draft, instrument_name=args.instrument, midi_program=args.midi_program,
+            draft,
+            instrument_name=args.instrument,
+            midi_program=args.midi_program,
+            two_staff=args.two_staff,
+            auto_tag=args.auto_tag,
         )
         xml_p = Path(args.musicxml)
         xml_p.parent.mkdir(parents=True, exist_ok=True)
@@ -175,7 +193,11 @@ def cmd_patch(args) -> int:
         print(f"Wrote patched JSON: {out_p} (sha256={patched.sha256()[:12]})")
     if args.musicxml:
         xml = draft_to_musicxml(
-            patched, instrument_name=args.instrument, midi_program=args.midi_program,
+            patched,
+            instrument_name=args.instrument,
+            midi_program=args.midi_program,
+            two_staff=args.two_staff,
+            auto_tag=args.auto_tag,
         )
         xml_p = Path(args.musicxml)
         xml_p.parent.mkdir(parents=True, exist_ok=True)
@@ -183,6 +205,26 @@ def cmd_patch(args) -> int:
         print(f"Wrote MusicXML:     {xml_p}")
     if not args.out and not args.musicxml:
         print(payload, end="")
+    return 0
+
+
+def cmd_export(args) -> int:
+    draft = ScoreDraft.from_dict(json.loads(Path(args.score).read_text(encoding="utf-8")))
+    xml = draft_to_musicxml(
+        draft,
+        instrument_name=args.instrument,
+        midi_program=args.midi_program,
+        two_staff=args.two_staff,
+        auto_tag=args.auto_tag,
+        mute_compact=not args.no_mute_compact,
+    )
+    if args.musicxml:
+        xml_p = Path(args.musicxml)
+        xml_p.parent.mkdir(parents=True, exist_ok=True)
+        xml_p.write_text(xml, encoding="utf-8")
+        print(f"Wrote MusicXML: {xml_p}")
+    else:
+        print(xml, end="")
     return 0
 
 
@@ -276,7 +318,16 @@ def build_parser() -> argparse.ArgumentParser:
     pd.add_argument("--dur", type=float, default=4.0, help="Duration in seconds.")
     pd.add_argument("--bpm", type=float, default=None, help="Tempo in BPM (auto-estimated if omitted).")
     pd.add_argument("--time", default="2/4", help="Time signature (e.g. 2/4, 3/4, 4/4, 6/8).")
-    pd.add_argument("--key", default="C", help="Key signature (e.g. C, D, Bb, Am, or fifths -7..7).")
+    pd.add_argument("--key", default="C", help="Key signature (e.g. C, D, Bb, Bm, or fifths -7..7).")
+    pd.add_argument(
+        "--scale",
+        default=None,
+        help="Optional modal scale prior (e.g. minor_pentatonic, hijaz, dorian, or TONIC:SCALE like B:minor_pentatonic).",
+    )
+    pd.add_argument("--scale-penalty", type=float, default=None, help="Soft emission penalty on out-of-scale pitches (default: 0.10 with --scale).")
+    pd.add_argument("--downward-penalty", type=float, default=None, help="Extra transition penalty on downward moves into out-of-scale pitches (default: 0.12 with --scale).")
+    pd.add_argument("--flux-weight", type=float, default=None, help="Positive onset-flux weight on note transitions to suppress steady LH drones.")
+    pd.add_argument("--suppress-bleed", action="store_true", help="Enable onset-flux + 3f/6f Stradella chord-bleed suppression.")
     pd.add_argument("--measures", type=int, default=None, help="Number of measures (inferred from dur/bpm if omitted).")
     pd.add_argument("--lo", default="A3", help="Lowest melody note (e.g. B4).")
     pd.add_argument("--hi", default="E5", help="Highest melody note (e.g. C6).")
@@ -290,6 +341,8 @@ def build_parser() -> argparse.ArgumentParser:
     pd.add_argument("--bar-starts", default=None, help="Comma-separated bar downbeat timestamps (clip-relative seconds).")
     pd.add_argument("--instrument", default="Accordion", help="MusicXML instrument name.")
     pd.add_argument("--midi-program", type=int, default=22, help="MusicXML MIDI program (default: 22 Accordion).")
+    pd.add_argument("--two-staff", action="store_true", help="Export 2-staff Compact Symbols + Written-Out MusicXML.")
+    pd.add_argument("--auto-tag", action="store_true", help="Auto-detect O1..On ornament spans when exporting MusicXML.")
     pd.add_argument("--out", default=None, help="Output path for ScoreDraft JSON.")
     pd.add_argument("--musicxml", default=None, help="Output path for MusicXML 4.0.")
     pd.set_defaults(func=cmd_draft)
@@ -302,8 +355,21 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("--musicxml", default=None, help="Output path for patched MusicXML 4.0.")
     pp.add_argument("--instrument", default="Accordion", help="MusicXML instrument name.")
     pp.add_argument("--midi-program", type=int, default=22, help="MusicXML MIDI program.")
+    pp.add_argument("--two-staff", action="store_true", help="Export 2-staff Compact Symbols + Written-Out MusicXML.")
+    pp.add_argument("--auto-tag", action="store_true", help="Auto-detect O1..On ornament spans if none are tagged.")
     pp.add_argument("--strict-hash", action="store_true", help="Fail if draft_sha256 does not match input draft.")
     pp.set_defaults(func=cmd_patch)
+
+    # export
+    px = sub.add_parser("export", help="Render a ScoreDraft or verified JSON directly to 1-staff or 2-staff MusicXML 4.0.")
+    px.add_argument("score", help="Path to ScoreDraft / verified JSON.")
+    px.add_argument("--musicxml", default=None, help="Output path for MusicXML 4.0 (stdout if omitted).")
+    px.add_argument("--two-staff", action="store_true", help="Emit 2-staff Compact Symbols + Written-Out layout.")
+    px.add_argument("--auto-tag", action="store_true", help="Auto-detect O1..On ornament spans if none are tagged.")
+    px.add_argument("--no-mute-compact", action="store_true", help="Keep Compact staff unmuted in 2-staff MIDI playback.")
+    px.add_argument("--instrument", default="Accordion", help="MusicXML instrument name.")
+    px.add_argument("--midi-program", type=int, default=22, help="MusicXML MIDI program (default: 22 Accordion).")
+    px.set_defaults(func=cmd_export)
 
     # diff
     pdiff = sub.add_parser("diff", help="Measure accuracy and emit a minimal order-invariant patch between two ScoreDrafts.")
