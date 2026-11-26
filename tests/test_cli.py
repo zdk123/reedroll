@@ -164,6 +164,33 @@ class TestCLI(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertIn("articulation", out4.getvalue())
 
+            # Test --scale, --suppress-bleed, and 2-staff `export` subcommand
+            modal_json = tmp_p / "modal.json"
+            two_staff_xml = tmp_p / "two_staff.musicxml"
+            out5 = io.StringIO()
+            with redirect_stdout(out5):
+                rc = main([
+                    "draft", str(wav_path), "--dur", "2.0", "--bpm", "120",
+                    "--time", "2/4", "--key", "Bm", "--scale", "minor_pentatonic",
+                    "--suppress-bleed", "--measures", "2", "--lo", "B4", "--hi", "A5",
+                    "--profile", "accordion", "--out", str(modal_json),
+                ])
+            self.assertEqual(rc, 0)
+            self.assertTrue(modal_json.exists())
+
+            out6 = io.StringIO()
+            with redirect_stdout(out6):
+                rc = main([
+                    "export", str(modal_json), "--two-staff", "--auto-tag",
+                    "--musicxml", str(two_staff_xml),
+                ])
+            self.assertEqual(rc, 0)
+            xml_txt = two_staff_xml.read_text(encoding="utf-8")
+            self.assertIn('id="P1"', xml_txt)
+            self.assertIn('id="P2"', xml_txt)
+            self.assertIn("<part-name>Compact</part-name>", xml_txt)
+            self.assertIn("<part-name>Written-Out</part-name>", xml_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

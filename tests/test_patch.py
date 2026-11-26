@@ -256,6 +256,42 @@ class TestPatchEngine(unittest.TestCase):
             self.assertIn("octave_ghost", txt)
             self.assertIn("accordion", txt)
 
+    def test_tag_ornament_op_order_invariance_and_diff_roundtrip(self):
+        draft = _make_draft()
+        mutations = [
+            {"op": "mordent", "measure": 1, "beat": 1.0, "dur_beats": 0.5, "pitches": ["F5", "G5", "F5"], "reason": "missed_ornament"},
+            {"op": "tag_ornament", "id": "O1", "measure": 1, "beat": 1.0, "dur_beats": 0.5, "kind": "mordent", "label": "O1", "reason": "other"},
+            {"op": "tag_ornament", "id": "O2", "measure": 2, "beat": 1.0, "dur_beats": 1.0, "kind": "cadence", "reason": "other"},
+            {"op": "merge_tie", "measure": 2, "beat": 1.0, "dur_beats": 1.0, "reason": "spurious_split"},
+        ]
+        patch = {"schema_version": 1, "mutations": mutations}
+        ref, _ = apply_patch(draft, patch)
+        self.assertEqual([o.id for o in ref.ornaments], ["O1", "O2"])
+        self.assertEqual(ref.ornaments[0].base_midi, 77)
+
+        # Permutations produce identical sha256
+        rng = random.Random(7)
+        for _ in range(15):
+            shuf = list(mutations)
+            rng.shuffle(shuf)
+            out, _ = apply_patch(draft, {"schema_version": 1, "mutations": shuf})
+            self.assertEqual(out.sha256(), ref.sha256())
+
+        # Overlapping tag_ornament ops raise PatchConflictError
+        with self.assertRaises(PatchConflictError):
+            apply_patch(draft, {
+                "schema_version": 1,
+                "mutations": [
+                    {"op": "tag_ornament", "id": "O1", "measure": 1, "beat": 1.0, "dur_beats": 0.5, "reason": "other"},
+                    {"op": "tag_ornament", "id": "O2", "measure": 1, "beat": 1.25, "dur_beats": 0.5, "reason": "other"},
+                ],
+            })
+
+        # diff_drafts preserves ornament tags cleanly
+        diff = diff_drafts(draft, ref)
+        rebuilt, _ = apply_patch(draft, diff["patch"], strict_hash=True)
+        self.assertEqual([o.to_dict() for o in rebuilt.ornaments], [o.to_dict() for o in ref.ornaments])
+
 
 if __name__ == "__main__":
     unittest.main()
