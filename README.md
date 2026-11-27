@@ -1,9 +1,5 @@
 <p align="left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/logo-light.svg">
-    <img alt="reedroll" src="docs/logo-light.svg" height="88">
-  </picture>
+  <img alt="reedroll" src="docs/logo.svg" height="100">
 </p>
 
 A zero-dependency Python library and CLI for transcribing fast folk ornaments. It prints semitone-spaced Goertzel piano rolls, detects tuning drift on old recordings, cuts pitch-preserved slow clips, and drafts MusicXML that you can clean up with replayable patch files.

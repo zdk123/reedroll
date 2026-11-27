@@ -7,7 +7,7 @@
 - Added onset-flux and stationary `3f+6f` chord-bleed suppression (`--suppress-bleed`, `--flux-weight`, `compute_onset_flux`) to keep sustained left-hand chords out of melody gaps.
 - Added ornament-span tagging (`OrnamentSpan`, `tag_ornament_span`, `auto_detect_ornament_spans`, patch op `tag_ornament`) and 2-staff Compact + Written-Out MusicXML export (`--two-staff`, `--auto-tag`, `reedroll export`).
 - Added `reedroll patch`, `reedroll diff`, and `reedroll stats` (`src/reedroll/patch.py`) for replayable score edits with conflict checking and SHA-256 verification.
-- Added the transcription workflow guide (`skills/reedroll-transcribe/SKILL.md`), a side-by-side MuseScore 4 review renderer (`tools/render_review.py`), and light/dark vector logos (`docs/logo-*.svg`).
+- Added the transcription workflow guide (`skills/reedroll-transcribe/SKILL.md`), a side-by-side MuseScore 4 review renderer (`tools/render_review.py`), and vector logos (`docs/logo.svg`, `docs/logo-icon.svg`).
 - Added CC0 and CC BY comparison demos (`examples/build_demo.py`) for Tatar bayan, Swedish accordion, Serbian harmonika, Irish fiddle, and Greek Rebetiko accordion, backed by `examples/patches/*.patch.json`.
 
 ## 0.1.0
